@@ -7,7 +7,8 @@ import { isProject } from './server/project/discover'
 import { analyzeEngine } from './server/engine'
 import { gitState } from './server/project/git'
 import { serveMcp } from './server/mcp'
-import { projectContext } from './server/project'
+import { baselineIgnoredWarning, projectContext } from './server/project'
+import { ensureGitignore } from './server/project/gitignore'
 import type { Overrides } from './server/project'
 import {
   FORMATS,
@@ -126,6 +127,9 @@ const gate = async (root: string, overrides: Overrides, argv: string[], format: 
   if (recording) {
     writeBaseline(stateDir, makeBaseline(result.rules, result.scores, git.commit, result.packages))
     log(`Baseline saved to ${path.join(stateDir, 'baseline.json')}`)
+    const { added, baselineIgnored } = ensureGitignore(root, stateDir)
+    if (added) log(`Added ${added} to .gitignore — commit it with the baseline`)
+    if (baselineIgnored) log(`⚠ ${baselineIgnoredWarning(root, stateDir)}`)
   }
   emit(format, checkReport({ root, engine, git, recording, result }))
   return recording || result.ok ? 0 : 1

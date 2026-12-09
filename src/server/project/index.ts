@@ -18,6 +18,7 @@ import { projectLabel } from './discover'
 import { analyzeEngine } from '../engine'
 import { buildGraph } from '../engine/graph'
 import { gitState } from './git'
+import { ensureGitignore } from './gitignore'
 import { evaluate } from '../rules'
 import type { PackageScores } from '../rules'
 import { historyEntry, readHistory, recordHistory } from '../rules/history'
@@ -138,12 +139,17 @@ export const projectContext = (root: string, overrides: Overrides) => {
   return { config, source, configPath, stateDir }
 }
 
+/** Git ignores the baseline the CI compares with: it would never reach the CI. */
+export const baselineIgnoredWarning = (root: string, stateDir: string) =>
+  `git ignores ${path.relative(root, path.join(stateDir, 'baseline.json'))}: --check in CI needs it committed — ignore only ${path.relative(root, path.join(stateDir, 'runs'))}/`
+
 export const analyzeProject = (
   root: string,
   overrides: Overrides,
   /**
    * Whether to add this analysis to the project's history, and to write the baseline of a project
-   * that has none: the page does, `describe` and the MCP read tools do not.
+   * that has none, and to add the runs folder to the project's `.gitignore`: the page does,
+   * `describe` and the MCP read tools do not.
    */
   { record = false } = {},
 ): Analysis => {
@@ -165,6 +171,10 @@ export const analyzeProject = (
   const history = record
     ? recordHistory(stateDir, historyEntry(scores, rules, packages, git))
     : readHistory(stateDir)
+  const ignoring = record ? ensureGitignore(root, stateDir) : null
+  const warnings = ignoring?.baselineIgnored
+    ? [...engine.warnings, baselineIgnoredWarning(root, stateDir)]
+    : engine.warnings
 
   return {
     root,
@@ -198,7 +208,7 @@ export const analyzeProject = (
     distribution: distributionsOf(engine.files, engine.functions),
     workspace: workspaceOf(engine, config, packages, packageOfFile),
     describeCommand: describeCommand(root, overrides),
-    warnings: engine.warnings,
+    warnings,
     history,
   }
 }

@@ -318,8 +318,12 @@ npx @vincweb/code-atlas --check             # fails when any rule has more viola
 The baseline lives in `.code-atlas/baseline.json` — commit it. The page writes it at its first
 analysis of a project that has none, with the static rules' counts, as
 `--update-baseline --skip-commands` would, and never replaces one already there; `--check` writes
-none, so a CI without a committed baseline still fails on any violation. Runs land in `.code-atlas/runs/`:
-ignore that folder. A rule the baseline has no count for — one you just added, or a new default
+none, so a CI without a committed baseline still fails on any violation. Runs land in `.code-atlas/runs/`,
+with the history and Strix's reports: per machine, never committed. The page's analysis and
+`--update-baseline` add `/.code-atlas/runs/` to the project's `.gitignore` when git does not ignore
+that folder yet — one line appended, the others untouched, nothing written twice — so there is
+nothing to commit after an analysis but the `.gitignore` itself, once. `code-atlas.json` and the
+baseline stay versioned; a `.gitignore` that hides the baseline gets a warning, never a rewrite. A rule the baseline has no count for — one you just added, or a new default
 after an upgrade — is reported as a warning and not checked until you record the baseline again;
 command rules are the exception, a failing lint fails whatever the baseline says.
 

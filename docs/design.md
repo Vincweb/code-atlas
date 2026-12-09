@@ -148,7 +148,19 @@ even when it does not parse — a baseline mid-merge is the user's, not a missin
 One route writes, and only on a click: `POST /api/config/create` turns the draft into
 `code-atlas.json`, refuses other origins, and never overwrites a file (`wx`). Everything else the
 tool writes lives under `.code-atlas/`: the runs and the history, and the first baseline, which
-`/api/analysis` creates the same way (see `--check`).
+`/api/analysis` creates the same way (see `--check`) — with one exception, the `.gitignore`.
+
+### Ignoring the runs
+
+Someone who watches many projects should not have to commit after every analysis. So the recorded
+analysis (`/api/analysis`) and `--update-baseline` append `/<state>/runs/` to the project's
+`.gitignore`, after a comment that says why, when `git check-ignore` says that folder is not
+ignored yet, by any rule in any ignore file. The other lines are never touched and nothing is
+written twice. Only `runs/`: the config and the baseline are the project's, and a CI without the
+baseline fails on any violation. A rule that already hides the baseline (`.code-atlas/` whole) is
+the user's and stays; the page shows a warning, `--update-baseline` prints it. Nothing is written
+outside a git repository, for a `--state` outside the project, by `--check` (a CI checkout would
+only turn dirty) or by `describe` and the MCP tools, which write nothing.
 
 ## Database (beta)
 
