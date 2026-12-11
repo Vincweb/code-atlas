@@ -16,8 +16,10 @@ export const makeBaseline = (
   scores: Scores,
   commit: string | null,
   packages: PackageScores[] = [],
+  branch: string | null = null,
 ): Baseline => ({
   commit,
+  branch,
   savedAt: new Date().toISOString(),
   scores,
   violations: countsOf(rules),

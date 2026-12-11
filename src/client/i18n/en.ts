@@ -73,6 +73,9 @@ export const en = {
     back: 'Projects',
     analysing: 'Analysing the project…',
     modified: 'modified',
+    branch: (branch: string) => `branch ${branch}`,
+    offDefault: (branch: string, defaultBranch: string) =>
+      `Not the default branch (${defaultBranch}): the scores and the history are ${branch}'s`,
     analysedIn: (duration: string) => `analysed in ${duration}`,
     reanalyse: 'Re-analyse',
   },

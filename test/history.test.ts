@@ -7,6 +7,7 @@ import type { HistoryEntry, RuleResult, Scores } from '../src/shared/types'
 import { historyOf } from '../src/shared/scope'
 import {
   MAX_HISTORY,
+  branchHistory,
   historyEntry,
   historyPath,
   readHistory,
@@ -78,6 +79,40 @@ test('one point per commit: the same commit replaces the last entry, a new one a
   assert.ok(historyPath(dir).endsWith(join('runs', 'history.jsonl')))
   // Written as JSON lines, one per entry.
   assert.equal(readFileSync(historyPath(dir), 'utf8').trim().split('\n').length, 2)
+})
+
+test('one point per commit and branch: a branch made on the same commit adds its own', () => {
+  const dir = state()
+  const on = (commit: string, branch: string, overall: number) => ({
+    ...entry(commit, overall),
+    branch,
+  })
+  recordHistory(dir, on('one', 'main', 70))
+  const both = recordHistory(dir, on('one', 'feature', 71))
+  assert.deepEqual(
+    both.map((item) => [item.branch, item.overall]),
+    [
+      ['main', 70],
+      ['feature', 71],
+    ],
+  )
+})
+
+test('a branch reads its own history; the entries from before branches are the default one’s', () => {
+  const legacy = entry('old', 60)
+  delete legacy.branch
+  const history: HistoryEntry[] = [
+    legacy,
+    { ...entry('a', 70), branch: 'main' },
+    { ...entry('b', 65), branch: 'feature' },
+    { ...entry('c', 50), branch: null },
+  ]
+  const commits = (branch: string | null, defaultBranch: string | null) =>
+    branchHistory(history, { branch, defaultBranch }).map((item) => item.commit)
+  assert.deepEqual(commits('main', 'main'), ['old', 'a'])
+  assert.deepEqual(commits('feature', 'main'), ['b'])
+  assert.deepEqual(commits(null, 'main'), ['c'])
+  assert.deepEqual(commits('feature', null), ['old', 'b'])
 })
 
 test('a line that is not an entry is skipped, and the file is capped', () => {

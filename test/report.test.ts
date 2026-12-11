@@ -81,7 +81,7 @@ test('the report names the packages and keeps the baseline’s stamp', () => {
   assert.deepEqual(made.packages, [
     { dir: 'apps/web', name: '@acme/web', scores: { overall: 60, families: [] } },
   ])
-  assert.deepEqual(made.baseline, { commit: 'old', savedAt: 'yesterday' })
+  assert.deepEqual(made.baseline, { commit: 'old', branch: null, savedAt: 'yesterday' })
   assert.equal(made.ok, false)
   assert.ok(isFormat('github') && !isFormat('xml'))
 })

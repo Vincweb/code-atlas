@@ -1,4 +1,5 @@
 import type { Analysis } from '../../shared/types'
+import { BranchBadge } from './BranchBadge'
 import { useT } from '../i18n'
 import { formatDuration } from '../util/format'
 import { Link } from './Link'
@@ -42,6 +43,7 @@ export const ProjectHeader = ({ analysis, root, busy, onReanalyse }: Props) => {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-muted md:ml-auto md:justify-end">
+        {analysis && <BranchBadge analysis={analysis} />}
         {analysis?.commit && (
           <code className="hidden font-mono sm:inline">{analysis.commit.slice(0, 7)}</code>
         )}

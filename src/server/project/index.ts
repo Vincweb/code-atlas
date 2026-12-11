@@ -17,11 +17,11 @@ import { loadConfig } from '../config'
 import { projectLabel } from './discover'
 import { analyzeEngine } from '../engine'
 import { buildGraph } from '../engine/graph'
-import { gitState } from './git'
+import { gitState, offDefaultBranch, offDefaultBranchWarning } from './git'
 import { ensureGitignore } from './gitignore'
 import { evaluate } from '../rules'
 import type { PackageScores } from '../rules'
-import { historyEntry, readHistory, recordHistory } from '../rules/history'
+import { branchHistory, historyEntry, readHistory, recordHistory } from '../rules/history'
 import { describeCommand } from './selfCommand'
 import { AI_TOOLS, FINDINGS_SCHEMA, aiInvocation } from '../rules/ai'
 
@@ -168,13 +168,18 @@ export const analyzeProject = (
   const packageOfFile: PackageOfFile = new Map(
     engine.files.map((file) => [file.path, file.package]),
   )
-  const history = record
-    ? recordHistory(stateDir, historyEntry(scores, rules, packages, git))
-    : readHistory(stateDir)
+  const history = branchHistory(
+    record
+      ? recordHistory(stateDir, historyEntry(scores, rules, packages, git))
+      : readHistory(stateDir),
+    git,
+  )
   const ignoring = record ? ensureGitignore(root, stateDir) : null
-  const warnings = ignoring?.baselineIgnored
-    ? [...engine.warnings, baselineIgnoredWarning(root, stateDir)]
-    : engine.warnings
+  const warnings = [
+    ...(offDefaultBranch(git) ? [offDefaultBranchWarning(git)] : []),
+    ...engine.warnings,
+    ...(ignoring?.baselineIgnored ? [baselineIgnoredWarning(root, stateDir)] : []),
+  ]
 
   return {
     root,
@@ -184,6 +189,8 @@ export const analyzeProject = (
     configPath,
     commit: git.commit,
     dirty: git.dirty,
+    branch: git.branch,
+    defaultBranch: git.defaultBranch,
     analyzedAt: new Date().toISOString(),
     durationMs: Math.round(performance.now() - started),
     ts: engine.ts,

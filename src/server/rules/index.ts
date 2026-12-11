@@ -30,7 +30,7 @@ import { createBaseline, readBaseline, readRun, writeRun } from './state'
 export { isNewToBaseline, makeBaseline } from './baseline'
 export type { PackageScores } from './score'
 
-type Git = { commit: string | null; dirty: boolean }
+type Git = { commit: string | null; dirty: boolean; branch?: string | null }
 
 /** The scores of each package, from the rules as that package sees them. */
 const scoresByPackage = (rules: RuleResult[], owners: Owners | null): PackageScores[] =>
@@ -68,9 +68,15 @@ const firstBaseline = (
   stateDir: string,
   rules: RuleResult[],
   owners: Owners | null,
-  commit: string | null,
+  git: Git,
 ): Baseline | null => {
-  const baseline = makeBaseline(rules, computeScores(rules), commit, scoresByPackage(rules, owners))
+  const baseline = makeBaseline(
+    rules,
+    computeScores(rules),
+    git.commit,
+    scoresByPackage(rules, owners),
+    git.branch ?? null,
+  )
   return createBaseline(stateDir, baseline) ? baseline : null
 }
 
@@ -105,9 +111,7 @@ export const evaluate = (opts: {
     packages: scoresByPackage(rules, owners),
     baseline:
       readBaseline(stateDir) ??
-      (seedBaseline
-        ? firstBaseline(stateDir, staticGates(config, statics), owners, git.commit)
-        : null),
+      (seedBaseline ? firstBaseline(stateDir, staticGates(config, statics), owners, git) : null),
   }
 }
 

@@ -159,6 +159,9 @@ export type Analysis = {
   configPath: string | null
   commit: string | null
   dirty: boolean
+  /** The branch analysed, null on a detached HEAD or outside git. */
+  branch: string | null
+  defaultBranch: string | null
   analyzedAt: string
   durationMs: number
   ts: EngineResult['ts']
@@ -176,7 +179,7 @@ export type Analysis = {
   workspace: Workspace | null
   describeCommand: string
   warnings: string[]
-  /** The recorded analyses of the project, oldest first. */
+  /** The recorded analyses of the branch analysed, oldest first. */
   history: HistoryEntry[]
 }
 
@@ -201,6 +204,8 @@ export type PackageBaseline = { scores: Scores; violations: Record<string, numbe
 
 export type Baseline = {
   commit: string | null
+  /** The branch it was recorded on; absent from the baselines recorded before branches were. */
+  branch?: string | null
   savedAt: string
   scores: Scores
   violations: Record<string, number>

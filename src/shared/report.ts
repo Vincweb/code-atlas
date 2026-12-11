@@ -5,6 +5,8 @@ export type HistoryEntry = {
   at: string
   commit: string | null
   dirty: boolean
+  /** The branch analysed; absent from the entries recorded before branches were. */
+  branch?: string | null
   overall: number | null
   families: Record<string, number | null>
   violations: Record<string, number>
@@ -25,11 +27,13 @@ export type CheckReport = {
   root: string
   commit: string | null
   dirty: boolean
+  branch: string | null
+  defaultBranch: string | null
   at: string
   scores: Scores
   rules: RuleResult[]
   packages: { dir: string; name: string; scores: Scores }[]
   regressions: Regression[]
   newRules: NewRule[]
-  baseline: { commit: string | null; savedAt: string } | null
+  baseline: { commit: string | null; branch: string | null; savedAt: string } | null
 }

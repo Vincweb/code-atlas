@@ -300,6 +300,19 @@ the project, which is the one they look at. The Overview draws a sparkline of th
 scaled around the scores shown (never narrower than 20 points) because on a 0–100 axis a drop
 from 79 to 72 is a flat line; a package's view reads each entry's `packages[dir]`.
 
+### One history per branch
+
+Switching branches mixed two lines of work in one curve: a feature branch's point sat between two
+of `main`'s. `gitState` now reads the branch (`symbolic-ref`, or on a CI's detached HEAD
+`GITHUB_HEAD_REF`, `GITHUB_REF_NAME`, `CI_COMMIT_REF_NAME`) and the default branch (`origin/HEAD`,
+else a local `main` or `master`). Each entry records its branch and one point is per commit and
+branch, so a branch cut from the last commit adds its own point instead of replacing `main`'s. The
+file keeps every branch; the analysis returns only the checked-out branch's entries, and the
+entries written before branches were count as the default branch's (every branch's when it is
+unknown). Analysing another branch stays allowed: the page's header shows it in the warning colour
+and the analysis carries a warning, and `--update-baseline` warns when it records a baseline off
+the default branch. `--check` does not: in CI a pull request is always off the default branch.
+
 ## MCP server, by hand
 
 `code-atlas mcp` serves the project to Claude Code and any MCP client over stdio: newline-delimited

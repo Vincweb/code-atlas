@@ -363,6 +363,11 @@ the curve of the overall score over the last commits, `describe` prints it, and 
 tool returns it. The file lives under `runs/`, so it stays per machine: in CI it is written and
 forgotten, on your machine it is the history of your work on the project.
 
+Each entry names its branch, and the page, `describe` and the MCP tools show only the history of
+the branch checked out. Off the default branch (the one `origin/HEAD` names, else `main` or
+`master`), the header shows the branch as a warning and the Overview says the scores are that
+branch's: you can analyse a branch, you just know you are.
+
 ## Security
 
 A `code-atlas.json` names commands to run, like a `package.json` names scripts: only open projects

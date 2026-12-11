@@ -8,7 +8,7 @@ const HISTORY_FILE = join('runs', 'history.jsonl')
 
 export const MAX_HISTORY = 500
 
-type Git = { commit: string | null; dirty: boolean }
+type Git = { commit: string | null; dirty: boolean; branch?: string | null }
 
 export const historyPath = (stateDir: string) => join(stateDir, HISTORY_FILE)
 
@@ -48,6 +48,7 @@ export const historyEntry = (
   at: new Date().toISOString(),
   commit: git.commit,
   dirty: git.dirty,
+  branch: git.branch ?? null,
   overall: scores.overall,
   families: Object.fromEntries(scores.families.map((family) => [family.family, family.score])),
   violations: Object.fromEntries(
@@ -61,8 +62,22 @@ export const historyEntry = (
 })
 
 /**
- * Records an analysis: one entry per commit, the latest state of it, so a day of re-analyses on
- * one commit is one point. Returns the history with the entry in, oldest first.
+ * The entries of one branch. An entry recorded before branches were counts as the default
+ * branch's, or as every branch's when the default branch is unknown.
+ */
+export const branchHistory = (
+  history: HistoryEntry[],
+  git: { branch: string | null; defaultBranch: string | null },
+): HistoryEntry[] =>
+  history.filter((entry) =>
+    entry.branch === undefined
+      ? git.defaultBranch === null || git.branch === git.defaultBranch
+      : entry.branch === git.branch,
+  )
+
+/**
+ * Records an analysis: one entry per commit and branch, the latest state of it, so a day of
+ * re-analyses on one commit is one point. Returns the history with the entry in, oldest first.
  */
 export const recordHistory = (stateDir: string, entry: HistoryEntry): HistoryEntry[] => {
   const file = historyPath(stateDir)
@@ -70,7 +85,7 @@ export const recordHistory = (stateDir: string, entry: HistoryEntry): HistoryEnt
   const last = previous[previous.length - 1]
   const line = `${JSON.stringify(entry)}\n`
   mkdirSync(dirname(file), { recursive: true })
-  if (last && last.commit === entry.commit) {
+  if (last && last.commit === entry.commit && last.branch === entry.branch) {
     const kept = [...previous.slice(0, -1), entry].slice(-MAX_HISTORY)
     writeFileSync(file, kept.map((item) => JSON.stringify(item)).join('\n') + '\n')
     return kept

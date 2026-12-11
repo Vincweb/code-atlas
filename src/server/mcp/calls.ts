@@ -78,9 +78,13 @@ const scoped = (ctx: McpContext, params: Params) => {
 }
 
 const recent = (history: HistoryEntry[]) =>
-  history
-    .slice(-MAX_HISTORY)
-    .map(({ at, commit, dirty, overall }) => ({ at, commit, dirty, overall }))
+  history.slice(-MAX_HISTORY).map(({ at, commit, dirty, branch, overall }) => ({
+    at,
+    commit,
+    dirty,
+    branch: branch ?? null,
+    overall,
+  }))
 
 const overview = (ctx: McpContext, params: Params) => {
   const { root, analysis, whole } = scoped(ctx, params)
@@ -91,6 +95,8 @@ const overview = (ctx: McpContext, params: Params) => {
     config: { source: analysis.configSource, path: analysis.configPath },
     commit: analysis.commit,
     dirty: analysis.dirty,
+    branch: analysis.branch,
+    defaultBranch: analysis.defaultBranch,
     stats: analysis.stats,
     scores: analysis.scores,
     rules: analysis.rules.map((rule) => ({

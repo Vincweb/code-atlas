@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url'
 import { describeProject } from './server/describe'
 import { isProject } from './server/project/discover'
 import { analyzeEngine } from './server/engine'
-import { gitState } from './server/project/git'
+import { gitState, offDefaultBranch, offDefaultBranchWarning } from './server/project/git'
 import { serveMcp } from './server/mcp'
 import { baselineIgnoredWarning, projectContext } from './server/project'
 import { ensureGitignore } from './server/project/gitignore'
@@ -125,8 +125,12 @@ const gate = async (root: string, overrides: Overrides, argv: string[], format: 
   })
   recordHistory(stateDir, historyEntry(result.scores, result.rules, result.packages, git))
   if (recording) {
-    writeBaseline(stateDir, makeBaseline(result.rules, result.scores, git.commit, result.packages))
+    writeBaseline(
+      stateDir,
+      makeBaseline(result.rules, result.scores, git.commit, result.packages, git.branch),
+    )
     log(`Baseline saved to ${path.join(stateDir, 'baseline.json')}`)
+    if (offDefaultBranch(git)) log(`⚠ ${offDefaultBranchWarning(git)}`)
     const { added, baselineIgnored } = ensureGitignore(root, stateDir)
     if (added) log(`Added ${added} to .gitignore — commit it with the baseline`)
     if (baselineIgnored) log(`⚠ ${baselineIgnoredWarning(root, stateDir)}`)

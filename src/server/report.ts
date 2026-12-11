@@ -18,7 +18,12 @@ const MAX_ANNOTATIONS = 10
 export const checkReport = (opts: {
   root: string
   engine: EngineResult
-  git: { commit: string | null; dirty: boolean }
+  git: {
+    commit: string | null
+    dirty: boolean
+    branch?: string | null
+    defaultBranch?: string | null
+  }
   recording: boolean
   result: {
     ok: boolean
@@ -36,6 +41,8 @@ export const checkReport = (opts: {
     root,
     commit: git.commit,
     dirty: git.dirty,
+    branch: git.branch ?? null,
+    defaultBranch: git.defaultBranch ?? null,
     at: new Date().toISOString(),
     scores: result.scores,
     rules: result.rules,
@@ -51,7 +58,11 @@ export const checkReport = (opts: {
           .filter((rule) => isNewToBaseline(rule, result.baseline))
           .map((rule) => ({ id: rule.id, count: rule.count })),
     baseline: result.baseline
-      ? { commit: result.baseline.commit, savedAt: result.baseline.savedAt }
+      ? {
+          commit: result.baseline.commit,
+          branch: result.baseline.branch ?? null,
+          savedAt: result.baseline.savedAt,
+        }
       : null,
   }
 }
@@ -264,6 +275,7 @@ export const sarifReport = (report: CheckReport, version: string) => {
         properties: {
           overall: report.scores.overall,
           commit: report.commit,
+          branch: report.branch,
           regressions: report.regressions,
           newRules: report.newRules,
         },
