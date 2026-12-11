@@ -6,7 +6,8 @@ import { useT } from '../../i18n'
 import { BAND_BOX, BAND_TEXT, bandOf } from '../../util/score'
 import type { Band } from '../../util/score'
 import { Link } from '../Link'
-import { Badge } from '../ui'
+import { Badge, Button, Spinner } from '../ui'
+import { useRunner } from '../../state/runs'
 import { ruleTitle } from '../../util/ruleTitle'
 import { hasRun } from './model'
 import { scopedPath } from '../../state/router'
@@ -54,6 +55,35 @@ const worstFirst = (rules: RuleResult[]): RuleResult[] =>
     if (sb === null) return -1
     return sa - sb
   })
+
+/**
+ * Runs the tooling commands that never ran or ran on another commit, through the same queue as
+ * the Rules tab; the card re-reads its scores when they end.
+ */
+const RunCommands = ({ rules, root }: { rules: RuleResult[]; root: string }) => {
+  const t = useT()
+  const runner = useRunner(root)
+  const commands = rules.filter((rule) => rule.kind === 'command')
+  const neverRan = commands.filter((rule) => rule.status === 'not-run')
+  const stale = commands.filter((rule) => rule.stale && rule.status !== 'not-run')
+  const due = [...neverRan, ...stale]
+  const running = commands.some((rule) => runner.queue.includes(rule.id))
+  if (!due.length && !running) return null
+  return (
+    <Button
+      className="flex items-center gap-2 self-start text-[12px]"
+      disabled={running}
+      onClick={() => runner.runAll(due.map((rule) => rule.id))}
+    >
+      {running && <Spinner />}
+      {running
+        ? t.learn.commandsRunning
+        : neverRan.length
+          ? t.learn.runCommands
+          : t.learn.rerunCommands(stale.length)}
+    </Button>
+  )
+}
 
 const FamilyCard = ({
   family,
@@ -128,6 +158,7 @@ const FamilyCard = ({
           )}
         </div>
       )}
+      {family.family === 'tooling' && <RunCommands rules={rules} root={root} />}
       <footer className="mt-auto flex items-center justify-between text-[12px]">
         <span className={diff === null ? '' : diff >= 0 ? 'text-good' : 'text-bad'}>
           {diff !== null && t.learn.sinceBaseline(diff)}

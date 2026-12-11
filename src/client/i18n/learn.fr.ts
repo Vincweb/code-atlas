@@ -67,6 +67,9 @@ export const learnFr: typeof learnEn = {
   seeRules: 'Voir les règles',
   moreRules: (n: number) => `+ ${n} autre${n > 1 ? 's' : ''}`,
   fewerRules: 'Réduire',
+  runCommands: 'Lancer les commandes',
+  rerunCommands: (n: number) => `Relancer (${n} périmée${n > 1 ? 's' : ''})`,
+  commandsRunning: 'En cours…',
 
   prioritiesTitle: 'Par où commencer',
   prioritiesText:

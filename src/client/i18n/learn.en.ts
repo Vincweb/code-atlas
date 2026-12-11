@@ -60,6 +60,9 @@ export const learnEn = {
   seeRules: 'See the rules',
   moreRules: (n: number) => `+ ${n} more`,
   fewerRules: 'Show less',
+  runCommands: 'Run the commands',
+  rerunCommands: (n: number) => `Run again (${n} stale)`,
+  commandsRunning: 'Running…',
 
   prioritiesTitle: 'Where to start',
   prioritiesText: 'The failing rules that weigh most on the score, best return first.',
