@@ -58,6 +58,8 @@ export const learnEn = {
     other: 'No result yet.',
   },
   seeRules: 'See the rules',
+  moreRules: (n: number) => `+ ${n} more`,
+  fewerRules: 'Show less',
 
   prioritiesTitle: 'Where to start',
   prioritiesText: 'The failing rules that weigh most on the score, best return first.',

@@ -65,6 +65,8 @@ export const learnFr: typeof learnEn = {
     other: 'Pas encore de résultat.',
   },
   seeRules: 'Voir les règles',
+  moreRules: (n: number) => `+ ${n} autre${n > 1 ? 's' : ''}`,
+  fewerRules: 'Réduire',
 
   prioritiesTitle: 'Par où commencer',
   prioritiesText:

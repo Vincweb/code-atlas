@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { RuleConfig } from '../../../shared/config'
 import type { Analysis, FamilyScore, RuleResult } from '../../../shared/types'
 import { cx } from '../../util/cx'
@@ -40,6 +41,20 @@ const RuleBar = ({ rule, title, root }: { rule: RuleResult; title: string; root:
   )
 }
 
+/** How many rules a card lists before the rest fold behind a toggle. */
+const SHOWN = 6
+
+/** Worst score first, rules not run yet last; equal scores keep their order. */
+const worstFirst = (rules: RuleResult[]): RuleResult[] =>
+  [...rules].sort((a, b) => {
+    const sa = hasRun(a) ? a.score : null
+    const sb = hasRun(b) ? b.score : null
+    if (sa === sb) return 0
+    if (sa === null) return 1
+    if (sb === null) return -1
+    return sa - sb
+  })
+
 const FamilyCard = ({
   family,
   rules,
@@ -60,6 +75,10 @@ const FamilyCard = ({
       ? t.learn.familyIdle[family.family]
       : t.learn.familyIdle.other
   const diff = family.score !== null && before !== null ? family.score - before : null
+  const [open, setOpen] = useState(false)
+  const sorted = worstFirst(rules)
+  const hidden = sorted.length - SHOWN
+  const shown = open || hidden <= 0 ? sorted : sorted.slice(0, SHOWN)
 
   return (
     <article className="flex flex-col gap-3 rounded-xl border border-line bg-panel p-4">
@@ -92,11 +111,22 @@ const FamilyCard = ({
           {idle}
         </p>
       ) : (
-        <ul className="flex flex-col">
-          {rules.map((rule) => (
-            <RuleBar key={rule.id} rule={rule} title={ruleTitle(rule, configs, t)} root={root} />
-          ))}
-        </ul>
+        <div className="flex flex-col">
+          <ul className="flex flex-col">
+            {shown.map((rule) => (
+              <RuleBar key={rule.id} rule={rule} title={ruleTitle(rule, configs, t)} root={root} />
+            ))}
+          </ul>
+          {hidden > 0 && (
+            <button
+              type="button"
+              onClick={() => setOpen(!open)}
+              className="mt-1 self-start rounded px-1 py-0.5 text-[12px] text-muted hover:bg-hover hover:text-text"
+            >
+              {open ? t.learn.fewerRules : t.learn.moreRules(hidden)}
+            </button>
+          )}
+        </div>
       )}
       <footer className="mt-auto flex items-center justify-between text-[12px]">
         <span className={diff === null ? '' : diff >= 0 ? 'text-good' : 'text-bad'}>
