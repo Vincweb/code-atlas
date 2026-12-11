@@ -365,7 +365,7 @@ forgotten, on your machine it is the history of your work on the project.
 
 Each entry names its branch, and the page, `describe` and the MCP tools show only the history of
 the branch checked out. Off the default branch (the one `origin/HEAD` names, else `main` or
-`master`), the header shows the branch as a warning and the Overview says the scores are that
+`master`), the header shows the branch in the warning colour and says the scores are that
 branch's: you can analyse a branch, you just know you are.
 
 ## Security

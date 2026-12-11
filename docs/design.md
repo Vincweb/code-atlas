@@ -310,8 +310,8 @@ branch, so a branch cut from the last commit adds its own point instead of repla
 file keeps every branch; the analysis returns only the checked-out branch's entries, and the
 entries written before branches were count as the default branch's (every branch's when it is
 unknown). Analysing another branch stays allowed: the page's header shows it in the warning colour
-and the analysis carries a warning, and `--update-baseline` warns when it records a baseline off
-the default branch. `--check` does not: in CI a pull request is always off the default branch.
+(the analysis carries `branch` and `defaultBranch`, not a warning), and `--update-baseline` warns
+when it records a baseline off the default branch. `--check` does not: in CI a pull request is always off the default branch.
 
 ## MCP server, by hand
 

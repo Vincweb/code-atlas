@@ -17,7 +17,7 @@ import { loadConfig } from '../config'
 import { projectLabel } from './discover'
 import { analyzeEngine } from '../engine'
 import { buildGraph } from '../engine/graph'
-import { gitState, offDefaultBranch, offDefaultBranchWarning } from './git'
+import { gitState } from './git'
 import { ensureGitignore } from './gitignore'
 import { evaluate } from '../rules'
 import type { PackageScores } from '../rules'
@@ -176,7 +176,6 @@ export const analyzeProject = (
   )
   const ignoring = record ? ensureGitignore(root, stateDir) : null
   const warnings = [
-    ...(offDefaultBranch(git) ? [offDefaultBranchWarning(git)] : []),
     ...engine.warnings,
     ...(ignoring?.baselineIgnored ? [baselineIgnoredWarning(root, stateDir)] : []),
   ]
