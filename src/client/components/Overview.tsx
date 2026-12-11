@@ -14,6 +14,7 @@ export const Overview = ({ analysis, root }: { analysis: Analysis; root: string 
   const whole = isWholeWorkspace(analysis, pkg)
   return (
     <div className="flex flex-col gap-8 pb-10">
+      <Warnings warnings={analysis.warnings} compact />
       <Summary
         analysis={analysis}
         packages={whole ? analysis.workspace?.packages.length : undefined}
@@ -27,7 +28,6 @@ export const Overview = ({ analysis, root }: { analysis: Analysis; root: string 
       </div>
       <Figures analysis={analysis} />
       <Glossary />
-      <Warnings warnings={analysis.warnings} />
     </div>
   )
 }

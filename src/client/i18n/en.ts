@@ -131,6 +131,8 @@ export const en = {
     functions: 'Functions',
     cycles: 'Cycles',
     warnings: (n: number) => `${n} ${n === 1 ? 'warning' : 'warnings'}`,
+    incomplete: (n: number) =>
+      `⚠ ${n} ${n === 1 ? 'warning' : 'warnings'}: the analysis may be incomplete`,
   },
 
   packages: packagesEn,

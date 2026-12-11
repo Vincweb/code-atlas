@@ -129,6 +129,8 @@ export const fr: Strings = {
     functions: 'Fonctions',
     cycles: 'Cycles',
     warnings: (n: number) => `${n} ${n === 1 ? 'avertissement' : 'avertissements'}`,
+    incomplete: (n: number) =>
+      `⚠ ${n} ${n === 1 ? 'avertissement' : 'avertissements'} : l’analyse peut être incomplète`,
   },
 
   packages: packagesFr,

@@ -92,13 +92,25 @@ export const Code = ({ text, className }: { text: string; className?: string }) 
   </pre>
 )
 
-export const Warnings = ({ warnings }: { warnings: string[] }) => {
+/** The analysis' warnings, folded; `compact` makes them a single line for the top of a page. */
+export const Warnings = ({
+  warnings,
+  compact = false,
+}: {
+  warnings: string[]
+  compact?: boolean
+}) => {
   const t = useT()
   if (warnings.length === 0) return null
   return (
-    <details className="rounded-xl border border-warn-line bg-warn-bg px-4 py-3">
+    <details
+      className={cx(
+        'border border-warn-line bg-warn-bg',
+        compact ? 'rounded-lg px-3 py-1.5 text-[12px]' : 'rounded-xl px-4 py-3',
+      )}
+    >
       <summary className="cursor-pointer font-medium text-warn">
-        {t.overview.warnings(warnings.length)}
+        {compact ? t.overview.incomplete(warnings.length) : t.overview.warnings(warnings.length)}
       </summary>
       <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">
         {warnings.map((warning, index) => (
