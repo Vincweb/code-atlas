@@ -119,3 +119,15 @@ test('without layers, a pair that imports both ways is mutual and the rest goes 
   assert.equal(flatEdge('src/pages', 'src/components/a')?.class, 'down')
   assert.ok(flat.graph.edges.every((candidate) => candidate.class !== 'unlayered'))
 })
+
+test('resolves an import carrying a bundler query to its file', () => {
+  const queried = analyzeEngine(
+    path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'query-import'),
+    { ...config, features: ['src'], layers: [] },
+  )
+  assert.deepEqual(queried.warnings, [])
+  assert.deepEqual(
+    queried.imports.map(({ from, to }) => [from, to]),
+    [['src/b.ts', 'src/a.ts']],
+  )
+})

@@ -126,13 +126,13 @@ export const resolveImports = (
       caches.set(file.project, cache)
     }
     for (const raw of raws.get(file.path) ?? []) {
-      const { resolvedModule } = ts.resolveModuleName(
-        raw.specifier,
-        file.absolute,
-        file.project.options,
-        ts.sys,
-        cache,
-      )
+      const resolve = (specifier: string) =>
+        ts.resolveModuleName(specifier, file.absolute, file.project.options, ts.sys, cache)
+          .resolvedModule
+      // A bundler query or fragment (Vite's `?worker&url`, `?raw`) names the same file.
+      const bare = raw.specifier.split(/[?#]/)[0] ?? raw.specifier
+      const resolvedModule =
+        resolve(raw.specifier) ?? (bare && bare !== raw.specifier ? resolve(bare) : undefined)
       if (!resolvedModule) {
         if (worthWarning(file.project, raw.specifier)) {
           unresolved.push(`unresolved import '${raw.specifier}' in ${file.path}:${raw.line}`)
