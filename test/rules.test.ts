@@ -195,7 +195,7 @@ test('state hashes are key-order independent and runs are rule-keyed', () => {
   writeRun(stateDir, a, result)
   assert.equal(readRun(stateDir, a)?.count, 1)
   assert.equal(readRun(stateDir, { ...a, run: 'y' }), null)
-  const baseline = makeBaseline([], { overall: null, families: [] }, 'abc')
+  const baseline = makeBaseline([], { overall: null, families: [] }, { commit: 'abc' })
   writeBaseline(stateDir, baseline)
   assert.equal(readBaseline(stateDir)?.commit, 'abc')
 })
@@ -280,7 +280,10 @@ test('the first recorded analysis writes the baseline --update-baseline --skip-c
     recording: true,
     log: () => {},
   })
-  const recorded = makeBaseline(check.rules, check.scores, git.commit, check.packages)
+  const recorded = makeBaseline(check.rules, check.scores, {
+    commit: git.commit,
+    packages: check.packages,
+  })
   assert.deepEqual({ ...seeded.baseline, savedAt: '' }, { ...recorded, savedAt: '' })
 })
 
@@ -291,7 +294,7 @@ test('the first baseline never replaces a file already there', () => {
   const config = configOf([{ ...base, id: 'LINES', kind: 'max-lines', max: 400 }])
   const git = { commit: 'c', dirty: false }
 
-  const kept = makeBaseline([], { overall: null, families: [] }, 'old')
+  const kept = makeBaseline([], { overall: null, families: [] }, { commit: 'old' })
   writeBaseline(stateDir, kept)
   const out = evaluate({ root, config, engine, stateDir, git, seedBaseline: true })
   assert.deepEqual(out.baseline, kept)
@@ -325,7 +328,7 @@ test('runCheck ratchets against the baseline', async () => {
   assert.equal(first.ok, false)
   assert.deepEqual(first.regressions, [{ id: 'LINES', before: 0, after: 1 }])
   assert.ok(lines.some((l) => l.includes('✗ LINES')))
-  const baseline = makeBaseline(first.rules, first.scores, 'c')
+  const baseline = makeBaseline(first.rules, first.scores, { commit: 'c' })
   assert.deepEqual(baseline.violations, { LINES: 1 })
   writeBaseline(stateDir, baseline)
   const second = await runCheck(opts)

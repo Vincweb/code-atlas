@@ -127,7 +127,11 @@ const gate = async (root: string, overrides: Overrides, argv: string[], format: 
   if (recording) {
     writeBaseline(
       stateDir,
-      makeBaseline(result.rules, result.scores, git.commit, result.packages, git.branch),
+      makeBaseline(result.rules, result.scores, {
+        commit: git.commit,
+        branch: git.branch,
+        packages: result.packages,
+      }),
     )
     log(`Baseline saved to ${path.join(stateDir, 'baseline.json')}`)
     if (offDefaultBranch(git)) log(`⚠ ${offDefaultBranchWarning(git)}`)

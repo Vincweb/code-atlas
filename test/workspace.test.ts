@@ -133,7 +133,10 @@ test('the first baseline records each package, as --update-baseline --skip-comma
     recording: true,
     log: () => {},
   })
-  const recorded = makeBaseline(check.rules, check.scores, null, check.packages)
+  const recorded = makeBaseline(check.rules, check.scores, {
+    commit: null,
+    packages: check.packages,
+  })
   assert.deepEqual({ ...baseline, savedAt: '' }, { ...recorded, savedAt: '' })
 })
 
@@ -203,7 +206,10 @@ test('--check fails when one package gets worse, even if the total does not', as
     log: (line) => log.push(line),
   })
   assert.ok(log.some((line) => line.includes('@ws/web (apps/web)')))
-  const baseline = makeBaseline(first.rules, first.scores, null, first.packages)
+  const baseline = makeBaseline(first.rules, first.scores, {
+    commit: null,
+    packages: first.packages,
+  })
   const web = baseline.packages?.['apps/web']?.violations.ANY ?? 0
   const math = baseline.packages?.['packages/math']?.violations.ANY ?? 0
   assert.ok(web > 0 && math > 0)

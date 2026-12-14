@@ -245,7 +245,7 @@ test('the database family is scored but stays out of the overall score and of --
   assert.equal(database?.score, 79)
   assert.equal(scores.families.find((family) => family.family === 'clean-code')?.beta, false)
   assert.equal(scores.overall, 100)
-  assert.deepEqual(Object.keys(makeBaseline(results, scores, null).violations), ['CC'])
+  assert.deepEqual(Object.keys(makeBaseline(results, scores, { commit: null }).violations), ['CC'])
   const check = await runCheck({
     root,
     config: configOf(flat, rules),

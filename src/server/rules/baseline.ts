@@ -11,12 +11,17 @@ const countsOf = (rules: RuleResult[]) =>
       .map((rule) => [rule.id, rule.count]),
   )
 
+/** Where a baseline is recorded: its commit and branch, and in a monorepo each package's scores. */
+export type BaselineAt = {
+  commit: string | null
+  branch?: string | null
+  packages?: PackageScores[]
+}
+
 export const makeBaseline = (
   rules: RuleResult[],
   scores: Scores,
-  commit: string | null,
-  packages: PackageScores[] = [],
-  branch: string | null = null,
+  { commit, branch = null, packages = [] }: BaselineAt,
 ): Baseline => ({
   commit,
   branch,

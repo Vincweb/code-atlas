@@ -85,6 +85,56 @@ const RunCommands = ({ rules, root }: { rules: RuleResult[]; root: string }) => 
   )
 }
 
+/** The rules, worst first, folded after the first few. */
+const RuleList = ({
+  rules,
+  configs,
+  root,
+}: {
+  rules: RuleResult[]
+  configs: RuleConfig[]
+  root: string
+}) => {
+  const t = useT()
+  const [open, setOpen] = useState(false)
+  const sorted = worstFirst(rules)
+  const hidden = sorted.length - SHOWN
+  const shown = open || hidden <= 0 ? sorted : sorted.slice(0, SHOWN)
+  return (
+    <div className="flex flex-col">
+      <ul className="flex flex-col">
+        {shown.map((rule) => (
+          <RuleBar key={rule.id} rule={rule} title={ruleTitle(rule, configs, t)} root={root} />
+        ))}
+      </ul>
+      {hidden > 0 && (
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          className="mt-1 self-start rounded px-1 py-0.5 text-[12px] text-muted hover:bg-hover hover:text-text"
+        >
+          {open ? t.learn.fewerRules : t.learn.moreRules(hidden)}
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** The family's move since the baseline, and the way to its rules. */
+const CardFooter = ({ diff, root }: { diff: number | null; root: string }) => {
+  const t = useT()
+  return (
+    <footer className="mt-auto flex items-center justify-between text-[12px]">
+      <span className={diff === null ? '' : diff >= 0 ? 'text-good' : 'text-bad'}>
+        {diff !== null && t.learn.sinceBaseline(diff)}
+      </span>
+      <Link to={scopedPath(root, 'rules')} className="text-accent hover:underline">
+        {t.learn.seeRules} →
+      </Link>
+    </footer>
+  )
+}
+
 const FamilyCard = ({
   family,
   rules,
@@ -105,10 +155,6 @@ const FamilyCard = ({
       ? t.learn.familyIdle[family.family]
       : t.learn.familyIdle.other
   const diff = family.score !== null && before !== null ? family.score - before : null
-  const [open, setOpen] = useState(false)
-  const sorted = worstFirst(rules)
-  const hidden = sorted.length - SHOWN
-  const shown = open || hidden <= 0 ? sorted : sorted.slice(0, SHOWN)
 
   return (
     <article className="flex flex-col gap-3 rounded-xl border border-line bg-panel p-4">
@@ -141,32 +187,10 @@ const FamilyCard = ({
           {idle}
         </p>
       ) : (
-        <div className="flex flex-col">
-          <ul className="flex flex-col">
-            {shown.map((rule) => (
-              <RuleBar key={rule.id} rule={rule} title={ruleTitle(rule, configs, t)} root={root} />
-            ))}
-          </ul>
-          {hidden > 0 && (
-            <button
-              type="button"
-              onClick={() => setOpen(!open)}
-              className="mt-1 self-start rounded px-1 py-0.5 text-[12px] text-muted hover:bg-hover hover:text-text"
-            >
-              {open ? t.learn.fewerRules : t.learn.moreRules(hidden)}
-            </button>
-          )}
-        </div>
+        <RuleList rules={rules} configs={configs} root={root} />
       )}
       {family.family === 'tooling' && <RunCommands rules={rules} root={root} />}
-      <footer className="mt-auto flex items-center justify-between text-[12px]">
-        <span className={diff === null ? '' : diff >= 0 ? 'text-good' : 'text-bad'}>
-          {diff !== null && t.learn.sinceBaseline(diff)}
-        </span>
-        <Link to={scopedPath(root, 'rules')} className="text-accent hover:underline">
-          {t.learn.seeRules} →
-        </Link>
-      </footer>
+      <CardFooter diff={diff} root={root} />
     </article>
   )
 }

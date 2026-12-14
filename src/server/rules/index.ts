@@ -70,13 +70,11 @@ const firstBaseline = (
   owners: Owners | null,
   git: Git,
 ): Baseline | null => {
-  const baseline = makeBaseline(
-    rules,
-    computeScores(rules),
-    git.commit,
-    scoresByPackage(rules, owners),
-    git.branch ?? null,
-  )
+  const baseline = makeBaseline(rules, computeScores(rules), {
+    commit: git.commit,
+    branch: git.branch ?? null,
+    packages: scoresByPackage(rules, owners),
+  })
   return createBaseline(stateDir, baseline) ? baseline : null
 }
 
