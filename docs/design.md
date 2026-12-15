@@ -78,8 +78,9 @@ path in the condensed feature graph — to copy and correct.
 
 - **Static** (`layers`, `siblings`, `no-cycle`, `forbid-import`, `max-lines`, `complexity`,
   `max-params`, `pattern`): computed on every analysis, reproducible.
-- **Run** (`command`, `ai`): they execute something, so they run on an explicit click or under
-  `--check`, never when a page opens. A `code-atlas.json` from a cloned repository is code
+- **Run** (`command`, `ai`, `outdated`): they execute something, so they run on an explicit click
+  or under `--check` (`outdated` never: it reads the registry, whose answer changes with no commit),
+  never when a page opens. A `code-atlas.json` from a cloned repository is code
   execution, like its npm scripts. The routes that run are refused to other origins
   (`Sec-Fetch-Site`), and a server bound to loopback answers no `Host` but a loopback name — a
   page whose domain was rebound to 127.0.0.1 would otherwise pass as same-origin. Results are kept under `.code-atlas/runs/`, keyed by the rule's hash, and

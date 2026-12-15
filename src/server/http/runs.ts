@@ -1,5 +1,5 @@
 import { RUN_KINDS } from '../../shared/config'
-import type { AiRuleConfig, CommandRuleConfig, ResolvedConfig } from '../../shared/config'
+import type { ResolvedConfig, RunRuleConfig } from '../../shared/config'
 import { API } from '../../shared/routes'
 import { isActive } from '../../shared/runs'
 import type { RuleRun } from '../../shared/runs'
@@ -23,7 +23,7 @@ export class RunError extends Error {
   }
 }
 
-type RunnableRule = CommandRuleConfig | AiRuleConfig
+type RunnableRule = RunRuleConfig
 
 /** What a run needs from its project, read when it was asked for. */
 export type RunProject = { config: ResolvedConfig; stateDir: string }

@@ -112,6 +112,8 @@ export const fr: Strings = {
     maxLines: (max: number) => `Fichiers de plus de ${max} lignes`,
     complexity: (max: number) => `Fonctions de complexité supérieure à ${max}`,
     maxParams: (max: number) => `Fonctions à plus de ${max} paramètres`,
+    dependencyUpdates: 'Mises à jour des dépendances automatisées (Dependabot, Renovate)',
+    outdated: 'Dépendances en retard d’une version majeure, ou dépréciées',
     pattern: (pattern: string) => `Motif /${pattern}/`,
     aiArch: 'Revue d’architecture par Claude',
     aiClean: 'Revue de clean code par Claude',

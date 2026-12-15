@@ -6,7 +6,7 @@ import type { PackageScores } from './score'
 const countsOf = (rules: RuleResult[]) =>
   Object.fromEntries(
     rules
-      .filter((rule) => rule.kind !== 'ai' && !isDbKind(rule.kind))
+      .filter((rule) => rule.kind !== 'ai' && rule.kind !== 'outdated' && !isDbKind(rule.kind))
       .filter((rule) => rule.status === 'pass' || rule.status === 'fail')
       .map((rule) => [rule.id, rule.count]),
   )

@@ -1,4 +1,5 @@
 import type { Graph as MigrationGraph } from 'drizzle-graph'
+import type { CiCheck } from './ci'
 import type { DatabaseResult } from './database'
 import type { FeatureDoc } from './docs'
 import type { HistoryEntry } from './report'
@@ -181,6 +182,8 @@ export type Analysis = {
   warnings: string[]
   /** The recorded analyses of the branch analysed, oldest first. */
   history: HistoryEntry[]
+  /** Where the project's pipelines run `code-atlas --check`: empty when none does. */
+  ci: CiCheck[]
 }
 
 export type Bucket = { min: number; max: number | null; count: number }
@@ -260,6 +263,8 @@ export type DraftPayload = {
   config: AtlasConfig
   text: string
 }
+
+export type { CiCheck, CiProvider } from './ci'
 
 export { STRIX_MODES } from './strix'
 export type {

@@ -1,9 +1,4 @@
-import type {
-  AiRuleConfig,
-  CommandRuleConfig,
-  ResolvedConfig,
-  RuleConfig,
-} from '../../shared/config'
+import type { ResolvedConfig, RuleConfig, RunRuleConfig } from '../../shared/config'
 import { packageRules } from '../../shared/packages'
 import type {
   Baseline,
@@ -14,11 +9,12 @@ import type {
   Scores,
 } from '../../shared/types'
 import { workspaceMembers } from '../engine/workspace'
-import { isDbKind } from '../../shared/config'
+import { RUN_KINDS, isDbKind } from '../../shared/config'
 import { runAi } from './ai'
 import { makeBaseline, regressionsOf } from './baseline'
 import { logCheck } from './checkLog'
 import { runCommand } from './command'
+import { runOutdated } from './outdated'
 import { ownersOf, settle } from './packages'
 import type { Owners } from './packages'
 import { notRun } from './result'
@@ -50,8 +46,12 @@ const staticsOf = (
   return { owners, statics: new Map(results.map((result) => [result.id, result])) }
 }
 
-/** Whether --check gates on a rule: AI runs disagree between two runs, database rules are beta. */
-const gates = (rule: RuleConfig) => rule.kind !== 'ai' && !isDbKind(rule.kind)
+/**
+ * Whether --check gates on a rule: AI runs disagree between two runs, database rules are beta, and
+ * a dependency released upstream must not fail a CI whose code did not change.
+ */
+const gates = (rule: RuleConfig) =>
+  rule.kind !== 'ai' && rule.kind !== 'outdated' && !isDbKind(rule.kind)
 
 /** The rules a baseline counts without running anything: the static ones --check gates on. */
 const staticGates = (config: ResolvedConfig, statics: Map<string, RuleResult>) =>
@@ -95,11 +95,11 @@ export const evaluate = (opts: {
   const { root, config, engine, stateDir, git, seedBaseline = false } = opts
   const { owners, statics } = staticsOf({ root, config, commit: git.commit }, engine)
   const rules = config.rules.map((rule): RuleResult => {
-    if (rule.kind !== 'command' && rule.kind !== 'ai') return statics.get(rule.id) as RuleResult
+    if (!RUN_KINDS.includes(rule.kind)) return statics.get(rule.id) as RuleResult
     const stored = readRun(stateDir, rule)
     return settleRun(
       rule,
-      stored ? { ...stored, stale: stored.commit !== git.commit } : notRun(rule),
+      stored ? { ...stored, stale: stored.commit !== git.commit } : notRun(rule as RunRuleConfig),
       owners,
     )
   })
@@ -116,7 +116,7 @@ export const evaluate = (opts: {
 export const runRule = async (opts: {
   root: string
   config: ResolvedConfig
-  rule: CommandRuleConfig | AiRuleConfig
+  rule: RunRuleConfig
   stateDir: string
   commit: string | null
   onEvent: (e: RunEvent) => void
@@ -131,7 +131,9 @@ export const runRule = async (opts: {
           ...base,
           packages: workspaceMembers(root, config.workspaces, config.tsconfig),
         })
-      : await runAi(root, rule, config, base)
+      : rule.kind === 'outdated'
+        ? await runOutdated(root, rule, base)
+        : await runAi(root, rule, config, base)
   // A cancelled run found nothing worth keeping: the previous result stays.
   if (!signal?.aborted) writeRun(stateDir, rule, result)
   onEvent({ type: 'done', result })

@@ -35,7 +35,7 @@ export const extremesOf = (families: FamilyScore[]) => {
 }
 
 export type Step = {
-  id: 'layers' | 'commands' | 'ai' | 'baseline'
+  id: 'layers' | 'commands' | 'ai' | 'baseline' | 'ci'
   done: boolean
 }
 
@@ -52,5 +52,6 @@ export const stepsOf = (analysis: Analysis): Step[] => {
     steps.push({ id: 'commands', done: commands.every((rule) => rule.status !== 'not-run') })
   if (audits.length > 0) steps.push({ id: 'ai', done: audits.some(hasRun) })
   steps.push({ id: 'baseline', done: analysis.baseline !== null })
+  steps.push({ id: 'ci', done: analysis.ci.length > 0 })
   return steps
 }

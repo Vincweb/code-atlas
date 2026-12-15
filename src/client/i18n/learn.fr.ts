@@ -142,6 +142,16 @@ export const learnFr: typeof learnEn = {
       why: 'Sa raison d’être n’existe que dans la tête de ceux qui l’ont écrite : un nouveau venu, un relecteur ou un agent doit la reconstituer depuis le code.',
       fix: 'Ajoutez un court README.md dans son dossier — à quoi elle sert, ses points d’entrée, ce dont elle dépend. L’onglet Docs le fait rédiger par Claude Code.',
     },
+    'dependency-updates': {
+      what: 'Rien ne propose de mise à jour des dépendances : ni Dependabot ni Renovate configuré.',
+      why: 'Les versions dérivent jusqu’à ce qu’un correctif de sécurité ou une version majeure impose un saut lourd et risqué.',
+      fix: 'Ajoutez .github/dependabot.yml ou un renovate.json : chaque mise à jour arrive alors en petite pull request.',
+    },
+    outdated: {
+      what: 'Une dépendance en retard d’une version majeure sur sa dernière sortie, ou dépréciée par ses auteurs.',
+      why: 'Plus le retard grandit, plus la mise à jour coûte ; un paquet déprécié ne reçoit plus de correctifs.',
+      fix: 'Montez un paquet à la fois en lisant son changelog ; remplacez ceux qui sont dépréciés. Ne bloque jamais --check.',
+    },
     'db-layers': {
       what: 'Une clé étrangère d’une table d’une couche basse vers une table d’une couche plus haute.',
       why: 'Les tables de référence ne doivent rien savoir des features bâties dessus, sinon retirer une feature casse le socle.',
@@ -187,7 +197,9 @@ export const learnFr: typeof learnEn = {
     },
     ci: {
       title: 'Brancher la CI',
-      text: 'Ajoutez cette commande à votre pipeline : elle échoue dès qu’une règle a plus de violations que la référence.',
+      done: 'Votre pipeline lance la vérification :',
+      todo: 'Ajoutez cette commande à votre pipeline : elle échoue dès qu’une règle a plus de violations que la référence.',
+      viaScript: (script: string) => `via le script ${script}`,
     },
   },
 

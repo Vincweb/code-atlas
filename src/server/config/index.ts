@@ -53,6 +53,8 @@ const KIND_FIELDS: Record<RuleKind, { required: string[]; optional: string[] }> 
   'db-mutual': { required: [], optional: [] },
   'db-siblings': { required: [], optional: [] },
   docs: { required: [], optional: ['features'] },
+  'dependency-updates': { required: [], optional: [] },
+  outdated: { required: [], optional: ['timeoutSec'] },
 }
 
 const FIELD_TYPES: Record<string, 'string' | 'number' | 'boolean'> = {

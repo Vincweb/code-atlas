@@ -123,6 +123,9 @@ test('default rules read the package manager and scripts', () => {
   assert.ok(!rules.some((rule) => rule.id === 'TL-TEST'))
   assert.ok(!rules.some((rule) => rule.id === 'ARCH-LAYERS'))
   assert.equal(rules.filter((rule) => rule.kind === 'ai').length, 2)
+  assert.ok(rules.some((rule) => rule.id === 'TL-UPDATES'))
+  // yarn has no `outdated --json` code-atlas reads
+  assert.ok(!rules.some((rule) => rule.id === 'TL-OUTDATED'))
 })
 
 test('layer rules appear with layers', () => {

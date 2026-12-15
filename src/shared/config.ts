@@ -32,6 +32,7 @@ export type StaticRuleConfig = RuleBase &
     | { kind: 'db-mutual' }
     | { kind: 'db-siblings' }
     | { kind: 'docs'; features?: string }
+    | { kind: 'dependency-updates' }
   )
 
 export type CommandRuleConfig = RuleBase & { kind: 'command'; run: string; timeoutSec?: number }
@@ -43,11 +44,17 @@ export type AiRuleConfig = RuleBase & {
   model?: string
 }
 
-export type RuleConfig = StaticRuleConfig | CommandRuleConfig | AiRuleConfig
+/** Dependencies behind their latest major version, or deprecated, as the package manager reports. */
+export type OutdatedRuleConfig = RuleBase & { kind: 'outdated'; timeoutSec?: number }
+
+/** The rules that run on demand, never on every analysis. */
+export type RunRuleConfig = CommandRuleConfig | AiRuleConfig | OutdatedRuleConfig
+
+export type RuleConfig = StaticRuleConfig | RunRuleConfig
 
 export type RuleKind = RuleConfig['kind']
 
-export const RUN_KINDS: RuleKind[] = ['command', 'ai']
+export const RUN_KINDS: RuleKind[] = ['command', 'ai', 'outdated']
 
 /** The database rules are in beta: shown and scored, but they never gate `--check`. */
 export const DB_KINDS: RuleKind[] = ['db-layers', 'db-mutual', 'db-siblings']

@@ -1,5 +1,5 @@
 import { execFile, execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import type {
@@ -9,9 +9,9 @@ import type {
   StrixSkill,
   StrixTools,
 } from '../../shared/types'
+import { ciCandidates, readSmall } from '../project/ci'
 
 const TTL_MS = 60_000
-const MAX_CI_BYTES = 200_000
 let cached: { at: number; tools: StrixTools } | null = null
 
 const versionOf = (bin: string, args: string[]) =>
@@ -50,35 +50,6 @@ export const strixTools = async (fresh = false) => {
   const tools = await probe()
   cached = { at: Date.now(), tools }
   return tools
-}
-
-const CI_FILES: [string, StrixCiFile['provider']][] = [
-  ['.gitlab-ci.yml', 'gitlab'],
-  ['Jenkinsfile', 'jenkins'],
-  ['.circleci/config.yml', 'circleci'],
-  ['bitbucket-pipelines.yml', 'bitbucket'],
-  ['azure-pipelines.yml', 'azure'],
-]
-
-const ciCandidates = (root: string): [string, StrixCiFile['provider']][] => {
-  let workflows: string[] = []
-  try {
-    workflows = readdirSync(path.join(root, '.github', 'workflows'))
-      .filter((name) => /\.ya?ml$/.test(name))
-      .map((name) => `.github/workflows/${name}`)
-  } catch {
-    // no GitHub workflows
-  }
-  return [...workflows.map((file): [string, 'github'] => [file, 'github']), ...CI_FILES]
-}
-
-const readSmall = (file: string) => {
-  try {
-    const content = readFileSync(file, 'utf8')
-    return content.length > MAX_CI_BYTES ? null : content
-  } catch {
-    return null
-  }
 }
 
 /** A line that starts a scan: `strix` with a target, not the installer or `strix view`. */

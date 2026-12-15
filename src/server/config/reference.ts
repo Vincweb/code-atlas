@@ -55,6 +55,8 @@ Every rule: { "id": unique string, "family": "architecture" | "clean-code" | "to
 - "db-layers", "db-mutual", "db-siblings" — the same three over the database feature graph, where an edge is a foreign key from a table of one feature to a table of another. Beta: scored in their family, never in the overall score, never in --check.
 - "command" { "run": string, "timeoutSec"?: number } — a shell command run in the project; fails on a non-zero exit (lint, type check, tests).
 - "ai" { "prompt": string, "files"?: glob, "model"?: string } — Claude reads the code read-only and reports findings for the prompt.
+- "dependency-updates" — one violation when neither Dependabot (.github/dependabot.yml) nor Renovate (renovate.json, .renovaterc*, .github/renovate.json, "renovate" in package.json) is configured.
+- "outdated" { "timeoutSec"?: number } — run on demand: npm outdated or pnpm outdated, one violation per dependency behind its latest major (or minor below 1.0) or deprecated. Needs the network; never in --check, since a release upstream must not fail an unchanged CI.
 
 Scoring: a rule scores 100 × 0.5^(violations / half-life), half-life 1, 3, 6, 12 for critical, high, medium, low. A family is the severity-weighted mean of its rules (8, 4, 2, 1).
 

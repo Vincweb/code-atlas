@@ -6,6 +6,7 @@ import type { EdgeClass, EngineResult, RuleResult, Violation } from '../../share
 import { matchGlob } from '../../shared/glob'
 import { isSourceFile } from '../engine/project'
 import { ownersOf, settle } from './packages'
+import { updateBotViolations } from './updates'
 import type { Owners } from './packages'
 
 /** The titles that do not depend on a rule's settings. */
@@ -15,6 +16,8 @@ const FIXED_TITLES: Partial<Record<RuleKind, string>> = {
   siblings: 'Sibling coupling',
   'no-cycle': 'Import cycles',
   docs: 'Undocumented features',
+  'dependency-updates': 'Automated dependency updates',
+  outdated: 'Outdated dependencies',
   'db-layers': 'Database layering',
   'db-mutual': 'Mutual database dependencies',
   'db-siblings': 'Database sibling coupling',
@@ -209,6 +212,8 @@ const collect = (
         }))
     case 'pattern':
       return patternViolations(root, rule, engine)
+    case 'dependency-updates':
+      return updateBotViolations(root)
   }
 }
 
@@ -226,7 +231,7 @@ export const evaluateStatic = (
 ): RuleResult[] => {
   const results: RuleResult[] = []
   for (const rule of project.config.rules) {
-    if (rule.kind === 'command' || rule.kind === 'ai') continue
+    if (rule.kind === 'command' || rule.kind === 'ai' || rule.kind === 'outdated') continue
     const violations = collect(project, rule, engine, owners).sort(compare)
     const result: RuleResult = {
       id: rule.id,

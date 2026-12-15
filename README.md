@@ -157,8 +157,10 @@ from the graph — layers by dependency depth — to write into the project and 
   front matter (`description`, `owner`, `status`) gives the feature its one-line definition.
 - **layers** — top to bottom. A dependency may only go down; `siblings` forbids coupling inside one.
 - **rules** — static kinds (`layers`, `mutual`, `siblings`, `no-cycle`, `forbid-import`,
-  `max-lines`, `complexity`, `max-params`, `pattern`, `docs`, `db-layers`, `db-mutual`, `db-siblings`) are
-  computed on every analysis; `command` and `ai` rules run on a click or under `--check`.
+  `max-lines`, `complexity`, `max-params`, `pattern`, `docs`, `dependency-updates`, `db-layers`,
+  `db-mutual`, `db-siblings`) are computed on every analysis; `command` and `ai` rules run on a
+  click or under `--check`. `outdated` asks npm or pnpm for the dependencies a major version
+  behind, or deprecated, on a click only: a release upstream must not fail an unchanged CI.
 
 - **workspaces** — the package folders of a monorepo; read from `pnpm-workspace.yaml` or the
   `workspaces` of `package.json` when left out, `[]` to analyze the root as one project.

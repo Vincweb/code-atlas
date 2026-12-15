@@ -515,6 +515,67 @@
           },
           {
             "type": "object",
+            "description": "One violation when neither Dependabot nor Renovate is configured.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unique rule id."
+              },
+              "family": {
+                "type": "string",
+                "description": "Group of the score, e.g. architecture, clean-code, tooling, ai."
+              },
+              "severity": {
+                "enum": ["critical", "high", "medium", "low"],
+                "description": "Weight of the rule in its family score."
+              },
+              "title": {
+                "type": "string",
+                "description": "Label shown instead of the default."
+              },
+              "kind": {
+                "const": "dependency-updates"
+              }
+            },
+            "required": ["id", "family", "severity", "kind"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Dependencies a major version behind, or deprecated, from npm or pnpm outdated. Run on demand; never gates --check.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unique rule id."
+              },
+              "family": {
+                "type": "string",
+                "description": "Group of the score, e.g. architecture, clean-code, tooling, ai."
+              },
+              "severity": {
+                "enum": ["critical", "high", "medium", "low"],
+                "description": "Weight of the rule in its family score."
+              },
+              "title": {
+                "type": "string",
+                "description": "Label shown instead of the default."
+              },
+              "kind": {
+                "const": "outdated"
+              },
+              "timeoutSec": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Seconds before the command is killed (600)."
+              }
+            },
+            "required": ["id", "family", "severity", "kind"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
             "description": "Foreign keys that go up a database layer (beta).",
             "properties": {
               "id": {

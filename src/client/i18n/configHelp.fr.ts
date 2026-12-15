@@ -199,6 +199,8 @@ export const configHelpFr: typeof configHelpEn = {
     command: 'Commande',
     ai: 'Audit IA',
     docs: 'Docs',
+    'dependency-updates': 'Mises à jour des dépendances',
+    outdated: 'Dépendances obsolètes',
     'db-layers': 'Couches de base',
     'db-mutual': 'Allers-retours en base',
     'db-siblings': 'Features sœurs en base',

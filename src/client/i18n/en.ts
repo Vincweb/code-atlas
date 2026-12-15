@@ -114,6 +114,8 @@ export const en = {
     maxLines: (max: number) => `Files over ${max} lines`,
     complexity: (max: number) => `Functions over complexity ${max}`,
     maxParams: (max: number) => `Functions with more than ${max} parameters`,
+    dependencyUpdates: 'Dependency updates automated (Dependabot, Renovate)',
+    outdated: 'Dependencies a major version behind, or deprecated',
     pattern: (pattern: string) => `Pattern /${pattern}/`,
     aiArch: 'Architecture review by Claude',
     aiClean: 'Clean code review by Claude',

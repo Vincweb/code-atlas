@@ -1,3 +1,4 @@
+import type { CiProvider } from './ci'
 import type { Severity } from './config'
 
 /** What the Security tab and its Strix scans exchange with the server. */
@@ -94,7 +95,7 @@ export type StrixCiStep = {
 
 export type StrixCiFile = {
   file: string
-  provider: 'github' | 'gitlab' | 'jenkins' | 'circleci' | 'bitbucket' | 'azure'
+  provider: CiProvider
   steps: StrixCiStep[]
   cloud: boolean
   secrets: boolean

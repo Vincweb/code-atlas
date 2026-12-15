@@ -1,10 +1,10 @@
-import type { AiRuleConfig, CommandRuleConfig } from '../../shared/config'
+import type { RunRuleConfig } from '../../shared/config'
 import { ruleScore } from '../../shared/score'
 import type { RuleResult, Violation } from '../../shared/types'
 import { defaultTitle } from './static'
 
 export const finishRun = (
-  rule: CommandRuleConfig | AiRuleConfig,
+  rule: RunRuleConfig,
   commit: string | null,
   outcome: {
     violations?: Violation[]
@@ -32,7 +32,7 @@ export const finishRun = (
   }
 }
 
-export const notRun = (rule: CommandRuleConfig | AiRuleConfig): RuleResult => ({
+export const notRun = (rule: RunRuleConfig): RuleResult => ({
   ...finishRun(rule, null, {}),
   status: 'not-run',
   score: null,

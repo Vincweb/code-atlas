@@ -134,6 +134,16 @@ export const learnEn = {
       why: 'What it is for lives only in the heads of those who wrote it: a newcomer, a reviewer or an agent has to rebuild it from the code.',
       fix: 'Add a short README.md to its folder — what it is for, its entry points, what it depends on. The Docs tab has Claude Code draft it.',
     },
+    'dependency-updates': {
+      what: 'Nothing proposes dependency updates: no Dependabot or Renovate config.',
+      why: 'Versions drift until a security fix or a major upgrade forces a big, risky jump.',
+      fix: 'Add .github/dependabot.yml or a renovate.json: each update then arrives as a small pull request.',
+    },
+    outdated: {
+      what: 'A dependency a major version behind its latest release, or deprecated by its authors.',
+      why: 'The further behind, the harder the upgrade; a deprecated package gets no more fixes.',
+      fix: 'Upgrade one package at a time, reading its changelog; replace the deprecated ones. Never gates --check.',
+    },
     'db-layers': {
       what: 'A foreign key from a table of a lower database layer to a table of a higher one.',
       why: 'Reference tables should know nothing of the features built on them, or dropping a feature breaks the foundation.',
@@ -179,7 +189,9 @@ export const learnEn = {
     },
     ci: {
       title: 'Wire it into CI',
-      text: 'Add this to your pipeline: it fails as soon as a rule has more violations than the baseline.',
+      done: 'Your pipeline runs the check:',
+      todo: 'Add this to your pipeline: it fails as soon as a rule has more violations than the baseline.',
+      viaScript: (script: string) => `through the ${script} script`,
     },
   },
 

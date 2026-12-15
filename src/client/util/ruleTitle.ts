@@ -38,5 +38,9 @@ export const ruleTitle = (rule: RuleResult, rules: RuleConfig[], t: Strings) => 
       return t.database.ruleTitles[configured.kind]
     case 'docs':
       return t.docs.ruleTitle
+    case 'dependency-updates':
+      return titles.dependencyUpdates
+    case 'outdated':
+      return titles.outdated
   }
 }

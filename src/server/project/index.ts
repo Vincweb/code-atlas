@@ -22,6 +22,7 @@ import { ensureGitignore } from './gitignore'
 import { evaluate } from '../rules'
 import type { PackageScores } from '../rules'
 import { branchHistory, historyEntry, readHistory, recordHistory } from '../rules/history'
+import { findCheckInCi } from './ci'
 import { describeCommand } from './selfCommand'
 import { AI_TOOLS, FINDINGS_SCHEMA, aiInvocation } from '../rules/ai'
 
@@ -216,5 +217,6 @@ export const analyzeProject = (
     describeCommand: describeCommand(root, overrides),
     warnings,
     history,
+    ci: findCheckInCi(root),
   }
 }

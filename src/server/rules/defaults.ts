@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { LayerConfig, RuleConfig } from '../../shared/config'
 
-const packageManager = (root: string) => {
+export const packageManager = (root: string) => {
   if (existsSync(join(root, 'pnpm-lock.yaml'))) return 'pnpm'
   if (existsSync(join(root, 'yarn.lock'))) return 'yarn'
   if (existsSync(join(root, 'bun.lock')) || existsSync(join(root, 'bun.lockb'))) return 'bun'
@@ -39,6 +39,11 @@ const toolingRules = (root: string): RuleConfig[] => {
   add('TL-TYPES', ['typecheck', 'type-check'], 'high')
   add('TL-TEST', ['test'], 'high')
   add('TL-KNIP', ['knip'], 'medium')
+  if (existsSync(join(root, 'package.json'))) {
+    rules.push({ id: 'TL-UPDATES', family: 'tooling', severity: 'low', kind: 'dependency-updates' })
+    if (pm === 'npm' || pm === 'pnpm')
+      rules.push({ id: 'TL-OUTDATED', family: 'tooling', severity: 'low', kind: 'outdated' })
+  }
   return rules
 }
 

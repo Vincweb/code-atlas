@@ -197,6 +197,8 @@ export const configHelpEn = {
     command: 'Command',
     ai: 'AI audit',
     docs: 'Docs',
+    'dependency-updates': 'Dependency updates',
+    outdated: 'Outdated dependencies',
     'db-layers': 'Database layers',
     'db-mutual': 'Database mutual',
     'db-siblings': 'Database siblings',
