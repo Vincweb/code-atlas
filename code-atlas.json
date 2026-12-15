@@ -107,6 +107,18 @@
       "run": "pnpm run test"
     },
     {
+      "id": "TL-UPDATES",
+      "family": "tooling",
+      "severity": "low",
+      "kind": "dependency-updates"
+    },
+    {
+      "id": "TL-OUTDATED",
+      "family": "tooling",
+      "severity": "low",
+      "kind": "outdated"
+    },
+    {
       "id": "AI-ARCH",
       "family": "ai",
       "severity": "medium",
