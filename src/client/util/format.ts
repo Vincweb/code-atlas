@@ -20,3 +20,14 @@ export const relativeTime = (iso: string, locale: string) => {
   }
   return formatter.format(Math.min(0, seconds), 'second')
 }
+
+/** How old a date is, short enough for a row: "80d", "3h", "5min". */
+export const shortAge = (iso: string, locale: string) => {
+  const time = new Date(iso).getTime()
+  if (Number.isNaN(time)) return ''
+  const seconds = Math.max(0, (Date.now() - time) / 1000)
+  const [unit, size] = UNITS.find(([, least]) => seconds >= least) ?? ['minute', 60]
+  return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'narrow' }).format(
+    Math.max(1, Math.round(seconds / size)),
+  )
+}

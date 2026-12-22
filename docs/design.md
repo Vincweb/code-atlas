@@ -85,6 +85,12 @@ path in the condensed feature graph — to copy and correct.
   (`Sec-Fetch-Site`), and a server bound to loopback answers no `Host` but a loopback name — a
   page whose domain was rebound to 127.0.0.1 would otherwise pass as same-origin. Results are kept under `.code-atlas/runs/`, keyed by the rule's hash, and
   marked stale when the commit moved.
+- **A stale result still counts, and says so.** Leaving it out would drop the tooling and AI
+  families from the score at every commit and lift the number without anything being fixed. The
+  page shows its age wherever it shows the result, and the Overview says how many results are
+  older than the code. A finding whose file is gone since is marked when the run is read, never in
+  the stored run, since the file may come back; it is shown without a link, and `/api/file` says
+  when a file is missing so that the viewer offers no retry that cannot succeed.
 - **A run belongs to the server, not to the page.** The first versions streamed a run over
   server-sent events and cancelled it when the stream closed, so leaving the tab killed an audit
   minutes in, and a "run them all" queue lived in the component and died with it. The server now
@@ -117,6 +123,15 @@ Per rule: `100 × 0.5^(violations / half-life)`, half-life by severity — criti
 6, low 12 — so a score never reaches zero and every fix shows. Per family: the mean of its rules
 weighted 8 / 4 / 2 / 1 by severity, over the rules that have a result. Overall: the mean of the
 families. One global number alone hides which family regressed, so the page leads with families.
+
+A move is measured on the families both sides scored. Two analyses do not always count the same
+families: a baseline never holds the AI audits (see `--check`), and one recorded with
+`--skip-commands` holds no command. Subtracting two overall scores then reports a drop no change
+in the code made: code-atlas on itself read "-12 points since the baseline" above four family
+cards that each read "same as the baseline". So the Overview compares the mean of the common
+families, names the ones left out, and does the same between the last two points of the history.
+A move is coloured by its direction, never by the band of the score it lands on: a drop to 85 is
+still a drop. It stops at families: a rule added to a family since the baseline still moves it.
 
 ## `--check`
 

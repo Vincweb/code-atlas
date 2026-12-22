@@ -13,8 +13,8 @@ import type { Band } from '../../util/score'
 import { ClaudeActions } from '../ClaudeActions'
 import { Link } from '../Link'
 import { ChevronIcon } from '../icons'
-import { Badge, Button } from '../ui'
-import { SeverityBadge } from '../badges'
+import { Button } from '../ui'
+import { SeverityBadge, StaleBadge } from '../badges'
 import { RunPanel } from './RunPanel'
 import { hasOutput } from '../../state/runs'
 import type { RunState } from '../../state/runs'
@@ -182,9 +182,7 @@ export const RuleCard = (props: Props) => {
             <span className="flex flex-wrap items-center gap-2">
               <span className="font-semibold">{title}</span>
               <SeverityBadge severity={rule.severity} />
-              {rule.stale && (
-                <Badge className="border-warn-line bg-warn-bg text-warn">{t.rules.stale}</Badge>
-              )}
+              {rule.stale && <StaleBadge result={rule} />}
             </span>
             <RuleFacts analysis={analysis} rule={rule} />
           </button>

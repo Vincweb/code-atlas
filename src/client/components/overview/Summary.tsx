@@ -4,6 +4,7 @@ import { useT } from '../../i18n'
 import { BAND_BOX, BAND_TEXT, bandOf } from '../../util/score'
 import type { Band } from '../../util/score'
 import { extremesOf } from './model'
+import { SinceBaseline } from './SinceBaseline'
 import { Trend } from './Trend'
 
 const RING: Record<Band, string> = {
@@ -70,7 +71,6 @@ export const Summary = ({
   const failing = rules.filter((rule) => rule.status === 'fail').length
   const pending = rules.filter((rule) => rule.status === 'not-run').length
   const familyName = (family: string) => t.families[family] ?? family
-  const before = baseline?.scores.overall ?? null
 
   return (
     <section className="flex flex-col gap-4 rounded-2xl border border-line bg-panel p-5 sm:flex-row sm:items-start sm:gap-6">
@@ -94,9 +94,7 @@ export const Summary = ({
             </>
           )}
           {t.learn.tally(failing, rules.length, pending)}
-          {scores.overall !== null && before !== null && (
-            <> {t.learn.sinceBaseline(scores.overall - before)}</>
-          )}
+          <SinceBaseline scores={scores} baseline={baseline} />
           {packages !== undefined && <> {t.packages.weighted(packages)}</>}
         </p>
         <details className="group mt-1">
@@ -131,7 +129,10 @@ export const Summary = ({
           </div>
         </details>
       </div>
-      <Trend history={analysis.history} />
+      <Trend
+        history={analysis.history}
+        beta={scores.families.filter((family) => family.beta).map((family) => family.family)}
+      />
     </section>
   )
 }

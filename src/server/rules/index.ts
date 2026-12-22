@@ -13,6 +13,7 @@ import { RUN_KINDS, isDbKind } from '../../shared/config'
 import { runAi } from './ai'
 import { makeBaseline, regressionsOf } from './baseline'
 import { logCheck } from './checkLog'
+import { markMissing } from './missing'
 import { runCommand } from './command'
 import { runOutdated } from './outdated'
 import { ownersOf, settle } from './packages'
@@ -99,7 +100,9 @@ export const evaluate = (opts: {
     const stored = readRun(stateDir, rule)
     return settleRun(
       rule,
-      stored ? { ...stored, stale: stored.commit !== git.commit } : notRun(rule as RunRuleConfig),
+      stored
+        ? markMissing(root, { ...stored, stale: stored.commit !== git.commit })
+        : notRun(rule as RunRuleConfig),
       owners,
     )
   })

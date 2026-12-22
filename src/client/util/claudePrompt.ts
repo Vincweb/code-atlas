@@ -77,7 +77,10 @@ export const fixPrompt = (analysis: Analysis, rule: RuleResult, title: string, t
   const build = (listed: number) => {
     const lines = rule.violations
       .slice(0, listed)
-      .map((v) => `- ${v.file ? `${v.file}${v.line ? `:${v.line}` : ''} — ` : ''}${v.message}`)
+      .map(
+        (v) =>
+          `- ${v.file ? `${v.file}${v.line ? `:${v.line}` : ''}${v.missing ? ` (${t.rules.gone})` : ''} — ` : ''}${v.message}`,
+      )
     if (rule.count > listed) lines.push(`- … ${rule.count - listed}`)
     return t.rules.fixPrompt({
       root: analysis.root,

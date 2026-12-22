@@ -16,3 +16,7 @@ export const BAND_BOX: Record<Band, string> = {
   bad: 'border-bad-line bg-bad-bg',
   none: 'border-line bg-none-bg',
 }
+
+/** The colour of a move: its direction, never the band of the score it lands on. */
+export const diffText = (diff: number) =>
+  diff > 0 ? 'text-good' : diff < 0 ? 'text-bad' : 'text-muted'

@@ -1,6 +1,10 @@
 import { plural } from './plural'
 import type { learnEn } from './learn.en'
 
+/** A move in points, signed: « +6 points », « -1 point ». */
+const moved = (diff: number) =>
+  `${diff > 0 ? '+' : ''}${diff} ${Math.abs(diff) === 1 ? 'point' : 'points'}`
+
 export const learnFr: typeof learnEn = {
   bands: { good: 'Bon', warn: 'À surveiller', bad: 'À traiter', none: 'Incomplet' },
   verdict: {
@@ -16,9 +20,43 @@ export const learnFr: typeof learnEn = {
       pending ? `, ${plural(pending, 'pas encore lancée', 'pas encore lancées')}` : ''
     }.`,
   sinceBaseline: (diff: number) =>
-    diff === 0
-      ? 'Identique à la référence.'
-      : `${diff > 0 ? '+' : ''}${diff} points depuis la référence.`,
+    diff === 0 ? 'Identique à la référence.' : `${moved(diff)} depuis la référence.`,
+  sinceBaselineOn: (diff: number, families: number) =>
+    `${
+      diff === 0 ? 'Identique à la référence' : `${moved(diff)} depuis la référence`
+    } sur ${families === 1 ? 'la seule famille' : `les ${families} familles`} qu’elle note.`,
+  notInBaseline: (families: string) => `Hors référence, donc hors comparaison : ${families}.`,
+  onlyInBaseline: (families: string) =>
+    `Notées dans la référence, sans résultat aujourd’hui : ${families}.`,
+  offBaseline: 'Pas dans la référence.',
+
+  stale: {
+    title: (n: number) =>
+      n === 1
+        ? '1 résultat est plus vieux que le code'
+        : `${n} résultats sont plus vieux que le code`,
+    kinds: {
+      command: (n: number, when: string, together: boolean) =>
+        together
+          ? `${plural(n, 'commande lancée', 'commandes lancées')} ${when}`
+          : `${n} commandes, la plus ancienne lancée ${when}`,
+      ai: (n: number, when: string, together: boolean) =>
+        together
+          ? `${plural(n, 'audit IA lancé', 'audits IA lancés')} ${when}`
+          : `${n} audits IA, le plus ancien lancé ${when}`,
+      outdated: (n: number, when: string, together: boolean) =>
+        together
+          ? `${plural(n, 'contrôle des dépendances lancé', 'contrôles des dépendances lancés')} ${when}`
+          : `${n} contrôles des dépendances, le plus ancien lancé ${when}`,
+    },
+    text: 'Ils datent d’un commit précédent, et le score les compte tels quels.',
+    gone: (findings: number, files: number) =>
+      `${plural(findings, 'constat vise', 'constats visent')} ${
+        files === 1 ? 'un fichier qui n’existe plus' : `${files} fichiers qui n’existent plus`
+      }.`,
+    seeAudits: 'Voir les audits IA',
+    seeRules: 'Les voir dans les règles',
+  },
 
   trend: {
     noneYet:
@@ -32,6 +70,9 @@ export const learnFr: typeof learnEn = {
       } · ${score}`,
     sincePrevious: (diff: number, commit: string | null) =>
       `${diff === 0 ? '±0' : `${diff > 0 ? '+' : ''}${diff}`} depuis ${commit?.slice(0, 7) ?? 'l’analyse précédente'}`,
+    sameFamilies: 'à familles égales',
+    scope: (common: string, others: string) =>
+      `Comparé sur ${common}. Hors comparaison, notées d’un seul côté : ${others}.`,
   },
 
   howTitle: 'Comment ce score est-il calculé ?',

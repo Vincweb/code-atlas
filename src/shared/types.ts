@@ -96,6 +96,8 @@ export type Violation = {
   message: string
   /** In a monorepo, the package it counts against; null when no single package owns it. */
   package?: string | null
+  /** The file it names is no longer in the project: the run that found it is older than that. */
+  missing?: boolean
 }
 
 export type RuleStatus = 'pass' | 'fail' | 'not-run' | 'error'

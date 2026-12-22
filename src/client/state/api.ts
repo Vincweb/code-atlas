@@ -24,12 +24,36 @@ const errorIn = (payload: unknown) =>
     ? payload.error
     : null
 
-const read = async <T>(url: string): Promise<T> => {
-  const response = await fetch(url)
+/** A refusal from the server: its status, and whether it named a file that is gone. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly missing: boolean,
+  ) {
+    super(message)
+  }
+}
+
+const isMissing = (payload: unknown) =>
+  typeof payload === 'object' &&
+  payload !== null &&
+  'missing' in payload &&
+  payload.missing === true
+
+/** The payload of an answer, or the server's refusal thrown. */
+const answerOf = async <T>(url: string, response: Response): Promise<T> => {
   const payload: unknown = await response.json().catch(() => null)
-  if (!response.ok) throw new Error(errorIn(payload) ?? `${url} answered ${response.status}`)
+  if (!response.ok)
+    throw new ApiError(
+      errorIn(payload) ?? `${url} answered ${response.status}`,
+      response.status,
+      isMissing(payload),
+    )
   return payload as T
 }
+
+const read = async <T>(url: string): Promise<T> => answerOf<T>(url, await fetch(url))
 
 export const fetchProjects = () => read<ProjectsPayload>(API.projects)
 
@@ -42,17 +66,16 @@ export const fetchAnalysis = (root: string) => read<Analysis>(`${API.analysis}${
 
 export const fetchDraft = (root: string) => read<DraftPayload>(`${API.draft}${rootQuery(root)}`)
 
-const post = async <T>(url: string, body?: unknown): Promise<T> => {
-  const response = await fetch(url, {
-    method: 'POST',
-    ...(body === undefined
-      ? {}
-      : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
-  })
-  const payload: unknown = await response.json().catch(() => null)
-  if (!response.ok) throw new Error(errorIn(payload) ?? `${url} answered ${response.status}`)
-  return payload as T
-}
+const post = async <T>(url: string, body?: unknown): Promise<T> =>
+  answerOf<T>(
+    url,
+    await fetch(url, {
+      method: 'POST',
+      ...(body === undefined
+        ? {}
+        : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+    }),
+  )
 
 export const createConfig = (root: string) =>
   post<{ path: string }>(`${API.createConfig}${rootQuery(root)}`)

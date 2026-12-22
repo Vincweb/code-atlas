@@ -1,4 +1,8 @@
 import { plural } from './plural'
+/** A move in points, signed: « +6 points », « -1 point ». */
+const moved = (diff: number) =>
+  `${diff > 0 ? '+' : ''}${diff} ${Math.abs(diff) === 1 ? 'point' : 'points'}`
+
 export const learnEn = {
   bands: { good: 'Good', warn: 'Watch', bad: 'Needs work', none: 'Incomplete' },
   verdict: {
@@ -14,9 +18,41 @@ export const learnEn = {
       pending ? `, ${pending} not run yet` : ''
     }.`,
   sinceBaseline: (diff: number) =>
-    diff === 0
-      ? 'Same as the baseline.'
-      : `${diff > 0 ? '+' : ''}${diff} points since the baseline.`,
+    diff === 0 ? 'Same as the baseline.' : `${moved(diff)} since the baseline.`,
+  sinceBaselineOn: (diff: number, families: number) =>
+    `${
+      diff === 0 ? 'Same as the baseline' : `${moved(diff)} since the baseline`
+    } on the ${plural(families, 'family', 'families')} it scores.`,
+  notInBaseline: (families: string) => `Not in the baseline, so not compared: ${families}.`,
+  onlyInBaseline: (families: string) =>
+    `Scored in the baseline, without a result today: ${families}.`,
+  offBaseline: 'Not in the baseline.',
+
+  stale: {
+    title: (n: number) =>
+      n === 1 ? '1 result is older than the code' : `${n} results are older than the code`,
+    kinds: {
+      command: (n: number, when: string, together: boolean) =>
+        together
+          ? `${plural(n, 'command', 'commands')} run ${when}`
+          : `${n} commands, the oldest run ${when}`,
+      ai: (n: number, when: string, together: boolean) =>
+        together
+          ? `${plural(n, 'AI audit', 'AI audits')} run ${when}`
+          : `${n} AI audits, the oldest run ${when}`,
+      outdated: (n: number, when: string, together: boolean) =>
+        together
+          ? `${plural(n, 'dependency check', 'dependency checks')} run ${when}`
+          : `${n} dependency checks, the oldest run ${when}`,
+    },
+    text: 'They ran on an earlier commit, and the score counts them as they were.',
+    gone: (findings: number, files: number) =>
+      `${plural(findings, 'finding names', 'findings name')} ${
+        files === 1 ? 'a file that no longer exists' : `${files} files that no longer exist`
+      }.`,
+    seeAudits: 'See the AI audits',
+    seeRules: 'See them in the rules',
+  },
 
   trend: {
     noneYet:
@@ -30,6 +66,9 @@ export const learnEn = {
       } · ${score}`,
     sincePrevious: (diff: number, commit: string | null) =>
       `${diff === 0 ? '±0' : `${diff > 0 ? '+' : ''}${diff}`} since ${commit?.slice(0, 7) ?? 'the previous analysis'}`,
+    sameFamilies: 'on the families both scored',
+    scope: (common: string, others: string) =>
+      `Compared on ${common}. Left out, scored on one side only: ${others}.`,
   },
 
   howTitle: 'How is this score computed?',
