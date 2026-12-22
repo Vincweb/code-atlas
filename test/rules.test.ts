@@ -234,6 +234,41 @@ test('evaluate merges stored runs, marks stale, and placeholders', () => {
   assert.equal(out.scores.families.find((f) => f.family === 'ai')?.pending, 1)
 })
 
+test('a stored run marks the findings whose file is gone, and keeps its count', () => {
+  const root = project()
+  const stateDir = join(root, '.code-atlas')
+  const ai: RuleConfig = { ...base, id: 'AI', family: 'ai', kind: 'ai', prompt: 'p' }
+  writeRun(stateDir, ai, {
+    id: 'AI',
+    family: 'ai',
+    severity: 'high',
+    kind: 'ai',
+    title: 't',
+    status: 'fail',
+    count: 4,
+    score: 40,
+    violations: [
+      { file: 'src/a/big.ts', line: 1, message: 'still there' },
+      { file: 'src/a/deleted.ts', line: 7, message: 'deleted since' },
+      { file: '../elsewhere.ts', line: 1, message: 'outside the project' },
+      { file: null, line: null, message: 'about no file' },
+    ],
+    ranAt: 'x',
+    commit: 'old',
+    stale: false,
+    error: null,
+  })
+  const git = { commit: 'new', dirty: false }
+  const [result] = evaluate({ root, config: configOf([ai]), engine, stateDir, git }).rules
+  assert.deepEqual(
+    result?.violations.map((violation) => violation.missing ?? false),
+    [false, true, false, false],
+  )
+  assert.equal(result?.count, 4)
+  // Read at each analysis, never written back: the file may return.
+  assert.equal(readRun(stateDir, ai)?.violations[1]?.missing, undefined)
+})
+
 test('the first recorded analysis writes the baseline --update-baseline --skip-commands would', async () => {
   const root = project()
   const stateDir = join(root, '.code-atlas')

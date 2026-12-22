@@ -184,6 +184,13 @@ export const en = {
     running: 'Running…',
     cancel: 'Cancel',
     stale: 'stale',
+    staleHint: (commit: string | null, when: string) =>
+      `Ran ${when}${commit ? `, on commit ${commit}` : ''}. The code has moved since: run it again to bring it up to date.`,
+    gone: 'no longer exists',
+    goneHint:
+      'This file is not in the project any more: run the rule again to bring the finding up to date.',
+    goneCount: (findings: number, files: number) =>
+      `${findings} of them on ${files === 1 ? 'a file that no longer exists' : `${files} files that no longer exist`}`,
     violations: (n: number) => `${n} ${n === 1 ? 'violation' : 'violations'}`,
     run: 'Run',
     showing: (shown: number, total: number) => `Showing ${shown} of ${total}`,
@@ -267,7 +274,12 @@ export const en = {
     draftHint: (file: string) => `Save it as ${file} at the project root, then correct it.`,
   },
 
-  viewer: { close: 'Close' },
+  viewer: {
+    close: 'Close',
+    gone: 'This file is not in the project any more. If a finding led here, run its rule again to bring it up to date.',
+    refused:
+      'code-atlas does not show this file: it shows the project’s own files, under 2 MB, neither hidden nor in node_modules.',
+  },
 
   edgeClass: {
     down: 'down',

@@ -5,14 +5,14 @@ import { useT } from '../../i18n'
 import { relativeTime } from '../../util/format'
 import { BAND_TEXT, bandOf } from '../../util/score'
 import { Link } from '../Link'
-import { SeverityBadge, StatusBadge } from '../badges'
+import { SeverityBadge, StaleBadge, StatusBadge } from '../badges'
 import { Violations } from '../Violations'
 import { ClaudeActions } from '../ClaudeActions'
 import { fixPrompt } from '../../util/claudePrompt'
 import { AuditProgress } from './AuditProgress'
 import { hasOutput } from '../../state/runs'
 import type { RunState } from '../../state/runs'
-import { Badge, Button } from '../ui'
+import { Button } from '../ui'
 import { scopedPath } from '../../state/router'
 
 const shellQuote = (arg: string) =>
@@ -117,9 +117,7 @@ export const AuditCard = ({
       <header className="flex flex-wrap items-center gap-2">
         <SeverityBadge severity={rule.severity} />
         {result && <StatusBadge status={result.status} />}
-        {result?.stale && (
-          <Badge className="border-warn-line bg-warn-bg text-warn">{t.rules.stale}</Badge>
-        )}
+        {result?.stale && <StaleBadge result={result} />}
         <h3 className="min-w-0 flex-1 truncate text-[15px] font-semibold">{title}</h3>
         <code className="font-mono text-[12px] text-muted">{rule.id}</code>
         <AuditScore result={result} />

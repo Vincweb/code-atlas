@@ -183,6 +183,13 @@ export const fr: Strings = {
     running: 'En cours…',
     cancel: 'Annuler',
     stale: 'périmé',
+    staleHint: (commit: string | null, when: string) =>
+      `Lancée ${when}${commit ? `, sur le commit ${commit}` : ''}. Le code a changé depuis : relancez-la pour la mettre à jour.`,
+    gone: 'n’existe plus',
+    goneHint:
+      'Ce fichier n’est plus dans le projet : relancez la règle pour mettre le constat à jour.',
+    goneCount: (findings: number, files: number) =>
+      `dont ${findings} sur ${files === 1 ? 'un fichier qui n’existe plus' : `${files} fichiers qui n’existent plus`}`,
     violations: (n: number) => `${n} ${n === 1 ? 'violation' : 'violations'}`,
     run: 'Lancer',
     showing: (shown: number, total: number) => `${shown} affichées sur ${total}`,
@@ -267,7 +274,12 @@ export const fr: Strings = {
       `Enregistrez-le sous ${file} à la racine du projet, puis corrigez-le.`,
   },
 
-  viewer: { close: 'Fermer' },
+  viewer: {
+    close: 'Fermer',
+    gone: 'Ce fichier n’est plus dans le projet. Si un constat y mène, relancez sa règle pour le mettre à jour.',
+    refused:
+      'code-atlas n’affiche pas ce fichier : il montre les fichiers du projet, de moins de 2 Mo, ni cachés ni dans node_modules.',
+  },
 
   edgeClass: {
     down: 'descendante',

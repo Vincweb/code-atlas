@@ -1,7 +1,9 @@
+import { compareScores, isPartial } from '../../../shared/compare'
+import type { Comparison, FamilyScores } from '../../../shared/compare'
 import type { HistoryEntry } from '../../../shared/types'
 import { cx } from '../../util/cx'
 import { useT } from '../../i18n'
-import { BAND_TEXT, bandOf } from '../../util/score'
+import { bandOf, diffText } from '../../util/score'
 import type { Band } from '../../util/score'
 
 const WIDTH = 220
@@ -53,11 +55,54 @@ const pointsOf = (entries: HistoryEntry[]): Point[] => {
   }))
 }
 
+/** An entry's family scores without some families; a line written by hand may hold none. */
+const without = (scores: FamilyScores | undefined, skipped: string[]): FamilyScores =>
+  Object.fromEntries(Object.entries(scores ?? {}).filter(([family]) => !skipped.includes(family)))
+
+/**
+ * The move between the last two points, on the families both analyses scored: a `--check` that
+ * skips the commands and the page that counts the audits do not record the same families.
+ */
+const LastMove = ({
+  last,
+  previous,
+  beta,
+}: {
+  last: Point
+  previous: Point
+  /** The families the overall score leaves out. */
+  beta: string[]
+}) => {
+  const t = useT()
+  const words = t.learn.trend
+  const compared: Comparison | null = compareScores(
+    without(last.entry.families, beta),
+    without(previous.entry.families, beta),
+  )
+  const partial = compared !== null && isPartial(compared)
+  const diff = compared ? compared.diff : last.score - previous.score
+  const names = (families: string[]) =>
+    families.map((family) => t.families[family] ?? family).join(', ')
+  return (
+    <span
+      className={cx('font-medium', diffText(diff))}
+      title={
+        partial
+          ? words.scope(names(compared.common), names([...compared.added, ...compared.dropped]))
+          : undefined
+      }
+    >
+      {words.sincePrevious(diff, previous.entry.commit)}
+      {partial && ` ${words.sameFamilies}`}
+    </span>
+  )
+}
+
 /**
  * The overall score at each recorded commit, oldest first: the direction the code takes, which
  * one number cannot show. The page records a point on every analysis, `--check` on every run.
  */
-export const Trend = ({ history }: { history: HistoryEntry[] }) => {
+export const Trend = ({ history, beta }: { history: HistoryEntry[]; beta: string[] }) => {
   const t = useT()
   const words = t.learn.trend
   const points = pointsOf(history.slice(-MAX_POINTS))
@@ -73,7 +118,6 @@ export const Trend = ({ history }: { history: HistoryEntry[] }) => {
   const band = bandOf(last.score)
   const line = points.map((point) => `${point.x},${point.y}`).join(' ')
   const area = `${line} ${last.x},${HEIGHT - PAD} ${points[0]?.x ?? PAD},${HEIGHT - PAD}`
-  const diff = last.score - previous.score
   const scores = points.map((point) => point.score)
   const summary = words.label(points.length, Math.min(...scores), Math.max(...scores))
 
@@ -111,9 +155,7 @@ export const Trend = ({ history }: { history: HistoryEntry[] }) => {
       </svg>
       <figcaption className="flex flex-wrap gap-x-2 text-[12px] text-muted sm:justify-end">
         <span>{words.points(points.length)}</span>
-        <span className={cx('font-medium', BAND_TEXT[band])}>
-          {words.sincePrevious(diff, previous.entry.commit)}
-        </span>
+        <LastMove last={last} previous={previous} beta={beta} />
       </figcaption>
     </figure>
   )

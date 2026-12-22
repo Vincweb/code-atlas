@@ -34,6 +34,29 @@ export const extremesOf = (families: FamilyScore[]) => {
   return { best, worst }
 }
 
+export type StaleKind = 'command' | 'ai' | 'outdated'
+
+/** The results of one kind kept from an earlier commit, and when the oldest and newest ran. */
+export type StaleGroup = { kind: StaleKind; rules: RuleResult[]; oldest: string; newest: string }
+
+const STALE_KINDS: StaleKind[] = ['command', 'ai', 'outdated']
+
+/** The results older than the code, by kind of rule: the score counts them as they were. */
+export const staleOf = (rules: RuleResult[]): StaleGroup[] =>
+  STALE_KINDS.flatMap((kind) => {
+    const own = rules.filter((rule) => rule.kind === kind && rule.stale && rule.ranAt !== null)
+    const times = own.flatMap((rule) => (rule.ranAt === null ? [] : [rule.ranAt])).sort()
+    const oldest = times[0]
+    const newest = times[times.length - 1]
+    return oldest && newest ? [{ kind, rules: own, oldest, newest }] : []
+  })
+
+/** The findings that name a file no longer in the project, and how many files that is. */
+export const goneIn = (rules: RuleResult[]) => {
+  const missing = rules.flatMap((rule) => rule.violations.filter((violation) => violation.missing))
+  return { findings: missing.length, files: new Set(missing.map((v) => v.file)).size }
+}
+
 export type Step = {
   id: 'layers' | 'commands' | 'ai' | 'baseline' | 'ci'
   done: boolean

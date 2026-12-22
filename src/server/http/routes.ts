@@ -65,6 +65,19 @@ type Target = { root: string } | { status: number; error: string }
 
 const isInside = (root: string, file: string) => file.startsWith(root + path.sep)
 
+/**
+ * Whether a path the project could hold names nothing there: a file a kept run still cites after
+ * it was deleted. False for a path the page is never shown, whether or not it exists.
+ */
+export const isMissingFile = (root: string, requested: string) => {
+  const file = path.resolve(root, requested)
+  if (!isInside(root, file)) return false
+  const segments = path.relative(root, file).split(path.sep)
+  if (segments.some((segment) => segment.startsWith('.') || segment === 'node_modules'))
+    return false
+  return !fs.existsSync(file)
+}
+
 export const readProjectFile = (root: string, requested: string) => {
   const file = path.resolve(root, requested)
   if (!isInside(root, file)) return null
@@ -180,7 +193,12 @@ const projectRoutes = ({ overrides, runs, scans }: RouteContext) =>
       ({ response, url, root }) => {
         const requested = url.searchParams.get('path') ?? ''
         const text = readProjectFile(root, requested)
-        if (text === null) json(response, { error: `cannot show ${requested}` }, 404)
+        if (text === null)
+          json(
+            response,
+            { error: `cannot show ${requested}`, missing: isMissingFile(root, requested) },
+            404,
+          )
         else json(response, { path: requested, text })
       },
     ],

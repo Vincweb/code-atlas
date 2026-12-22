@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { isRebound } from '../src/server/http'
-import { readProjectFile } from '../src/server/http/routes'
+import { isMissingFile, readProjectFile } from '../src/server/http/routes'
 
 const requestTo = (host: string | undefined) =>
   ({ headers: host === undefined ? {} : { host } }) as http.IncomingMessage
@@ -33,6 +33,13 @@ test('reads a project file, never one a link leads out of the project', () => {
     assert.equal(readProjectFile(root, 'src/a.ts'), 'export const a = 1\n')
     assert.equal(readProjectFile(root, 'src/link/secret.txt'), null)
     assert.equal(readProjectFile(root, '../secret.txt'), null)
+
+    // Only a path the page could have shown is reported as gone.
+    assert.equal(isMissingFile(root, 'src/deleted.ts'), true)
+    assert.equal(isMissingFile(root, 'src/a.ts'), false)
+    assert.equal(isMissingFile(root, '../nowhere.txt'), false)
+    assert.equal(isMissingFile(root, '.env'), false)
+    assert.equal(isMissingFile(root, 'node_modules/nothing/index.js'), false)
   } finally {
     fs.rmSync(root, { recursive: true, force: true })
     fs.rmSync(outside, { recursive: true, force: true })

@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import type { RuleConfig } from '../../../shared/config'
-import type { Analysis, FamilyScore, RuleResult } from '../../../shared/types'
+import type { Analysis, Baseline, FamilyScore, RuleResult } from '../../../shared/types'
 import { cx } from '../../util/cx'
 import { useT } from '../../i18n'
-import { BAND_BOX, BAND_TEXT, bandOf } from '../../util/score'
+import { BAND_BOX, BAND_TEXT, bandOf, diffText } from '../../util/score'
 import type { Band } from '../../util/score'
 import { Link } from '../Link'
 import { Badge, Button, Spinner } from '../ui'
 import { useRunner } from '../../state/runs'
 import { ruleTitle } from '../../util/ruleTitle'
+import { shortAge } from '../../util/format'
 import { hasRun } from './model'
 import { scopedPath } from '../../state/router'
 
@@ -20,16 +21,26 @@ const BAR: Record<Band, string> = {
 }
 
 const RuleBar = ({ rule, title, root }: { rule: RuleResult; title: string; root: string }) => {
+  const t = useT()
   const score = hasRun(rule) ? rule.score : null
   const band = bandOf(score)
+  // A result kept from an earlier commit shows how old it is, next to the score it still gives.
+  const age = rule.stale && rule.ranAt ? shortAge(rule.ranAt, t.locale) : null
   return (
     <li>
       <Link
         to={scopedPath(root, 'rules', rule.id)}
         className="grid grid-cols-[minmax(0,1fr)_5rem_2rem] items-center gap-2 rounded px-1 py-0.5 hover:bg-hover"
       >
-        <span className="truncate text-[12px]" title={title}>
-          {title}
+        <span className="flex min-w-0 items-baseline gap-1.5 text-[12px]">
+          <span className="truncate" title={title}>
+            {title}
+          </span>
+          {age && (
+            <span className="shrink-0 text-[11px] text-warn tabular-nums" title={t.rules.stale}>
+              {age}
+            </span>
+          )}
         </span>
         <span className="h-1.5 overflow-hidden rounded-full bg-line">
           <span className={cx('block h-full', BAR[band])} style={{ width: `${score ?? 0}%` }} />
@@ -120,15 +131,18 @@ const RuleList = ({
   )
 }
 
-/** The family's move since the baseline, and the way to its rules. */
-const CardFooter = ({ diff, root }: { diff: number | null; root: string }) => {
+/** The family's move since the baseline, or that the baseline never scored it, and the way to its rules. */
+const CardFooter = ({ diff, off, root }: { diff: number | null; off: boolean; root: string }) => {
   const t = useT()
   return (
-    <footer className="mt-auto flex items-center justify-between text-[12px]">
-      <span className={diff === null ? '' : diff >= 0 ? 'text-good' : 'text-bad'}>
-        {diff !== null && t.learn.sinceBaseline(diff)}
+    <footer className="mt-auto flex items-center justify-between gap-3 text-[12px]">
+      <span className={diff === null ? 'text-muted' : diffText(diff)}>
+        {diff !== null ? t.learn.sinceBaseline(diff) : off ? t.learn.offBaseline : ''}
       </span>
-      <Link to={scopedPath(root, 'rules')} className="text-accent hover:underline">
+      <Link
+        to={scopedPath(root, 'rules')}
+        className="shrink-0 whitespace-nowrap text-accent hover:underline"
+      >
         {t.learn.seeRules} →
       </Link>
     </footer>
@@ -145,7 +159,8 @@ const FamilyCard = ({
   family: FamilyScore
   rules: RuleResult[]
   configs: RuleConfig[]
-  before: number | null
+  /** The family's score in the baseline: null when it holds none, undefined without a baseline. */
+  before: number | null | undefined
   root: string
 }) => {
   const t = useT()
@@ -154,7 +169,8 @@ const FamilyCard = ({
     family.family === 'tooling' || family.family === 'ai'
       ? t.learn.familyIdle[family.family]
       : t.learn.familyIdle.other
-  const diff = family.score !== null && before !== null ? family.score - before : null
+  const diff = family.score !== null && typeof before === 'number' ? family.score - before : null
+  const off = family.score !== null && before === null
 
   return (
     <article className="flex flex-col gap-3 rounded-xl border border-line bg-panel p-4">
@@ -190,10 +206,16 @@ const FamilyCard = ({
         <RuleList rules={rules} configs={configs} root={root} />
       )}
       {family.family === 'tooling' && <RunCommands rules={rules} root={root} />}
-      <CardFooter diff={diff} root={root} />
+      <CardFooter diff={diff} off={off} root={root} />
     </article>
   )
 }
+
+/** A family's score in the baseline: null when the baseline holds none, undefined without one. */
+const baselineScore = (baseline: Baseline | null, family: string) =>
+  baseline
+    ? (baseline.scores.families.find((candidate) => candidate.family === family)?.score ?? null)
+    : undefined
 
 export const Families = ({ analysis, root }: { analysis: Analysis; root: string }) => {
   const t = useT()
@@ -208,10 +230,7 @@ export const Families = ({ analysis, root }: { analysis: Analysis; root: string 
             root={root}
             rules={analysis.rules.filter((rule) => rule.family === family.family)}
             configs={analysis.config.rules}
-            before={
-              analysis.baseline?.scores.families.find((f) => f.family === family.family)?.score ??
-              null
-            }
+            before={baselineScore(analysis.baseline, family.family)}
           />
         ))}
       </div>
