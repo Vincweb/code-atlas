@@ -43,6 +43,10 @@ export const learnEn = {
         together
           ? `${plural(n, 'dependency check', 'dependency checks')} run ${when}`
           : `${n} dependency checks, the oldest run ${when}`,
+      duplication: (n: number, when: string, together: boolean) =>
+        together
+          ? `${plural(n, 'duplication measure', 'duplication measures')} run ${when}`
+          : `${n} duplication measures, the oldest run ${when}`,
     },
     text: 'They ran on an earlier commit, and the score counts them as they were.',
     gone: (findings: number, files: number) =>
@@ -192,6 +196,11 @@ export const learnEn = {
       what: 'A dependency a major version behind its latest release, or deprecated by its authors.',
       why: 'The further behind, the harder the upgrade; a deprecated package gets no more fixes.',
       fix: 'Upgrade one package at a time, reading its changelog; replace the deprecated ones. Never gates --check.',
+    },
+    duplication: {
+      what: 'A block of code written twice: the same lines, in two files or twice in one.',
+      why: 'A fix made on one side is forgotten on the other, and the two copies drift apart.',
+      fix: 'Keep one copy and call it from both places: a shared function, component or module, in the lower of the two layers. What counts as a block is set in jscpd’s own config.',
     },
     'db-layers': {
       what: 'A foreign key from a table of a lower database layer to a table of a higher one.',

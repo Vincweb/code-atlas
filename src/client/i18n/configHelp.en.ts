@@ -199,6 +199,7 @@ export const configHelpEn = {
     docs: 'Docs',
     'dependency-updates': 'Dependency updates',
     outdated: 'Outdated dependencies',
+    duplication: 'Duplication',
     'db-layers': 'Database layers',
     'db-mutual': 'Database mutual',
     'db-siblings': 'Database siblings',

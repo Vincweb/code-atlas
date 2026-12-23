@@ -9,7 +9,8 @@ import { EditorLink } from '../code/EditorLink'
 import { ChevronIcon } from '../icons'
 import { Link } from '../Link'
 import { TAB_ICONS } from '../nav/tabIcons'
-import { casesOf, splitPath, stepCase } from './model'
+import { casesOf, linesOf, placesOf, rangeOf, sharedWith, splitPath, stepCase } from './model'
+import type { Place } from './model'
 
 const KEY_STEP: Record<string, number> = { j: 1, k: -1 }
 
@@ -53,6 +54,7 @@ const CaseRow = ({
 }) => {
   const t = useT()
   const { dir, name } = splitPath(violation.file ?? '')
+  const own = { file: violation.file ?? '', line: violation.line, endLine: violation.endLine }
   return (
     <button
       type="button"
@@ -71,13 +73,37 @@ const CaseRow = ({
           )}
         >
           {name}
-          {violation.line && <span className="font-normal text-muted">:{violation.line}</span>}
+          {violation.line && (
+            <span className="font-normal text-muted">
+              :{rangeOf(placesOf(violation)[0] ?? own)}
+            </span>
+          )}
         </span>
       )}
       {dir && <span className="font-mono text-[11px] break-all text-muted">{dir}</span>}
       {violation.missing && <span className="text-[11px] text-muted">{t.rules.gone}</span>}
-      <span className="mt-0.5 line-clamp-3 break-words">{violation.message}</span>
+      {violation.other ? (
+        <Twin place={violation.other} lines={linesOf(own)} />
+      ) : (
+        <span className="mt-0.5 line-clamp-3 break-words">{violation.message}</span>
+      )}
     </button>
+  )
+}
+
+/** Where the same code stands again, under the block in the list of cases. */
+const Twin = ({ place, lines }: { place: Place; lines: number }) => {
+  const t = useT()
+  const { dir, name } = splitPath(place.file)
+  return (
+    <span className="mt-1 flex flex-col gap-px border-l-2 border-line pl-2">
+      <span className="font-mono text-[12px] break-all">
+        {name}
+        <span className="text-muted">:{rangeOf(place)}</span>
+      </span>
+      {dir && <span className="font-mono text-[11px] break-all text-muted">{dir}</span>}
+      <span className="text-[11px] text-muted">{t.duplication.lines(lines)}</span>
+    </span>
   )
 }
 
@@ -167,7 +193,6 @@ const Reader = ({ rule, root, nodeOf }: Props) => {
   }, [at])
 
   if (!current) return null
-  const readable = current.file !== null && !current.missing
   return (
     <section className="flex flex-col overflow-hidden rounded-xl border border-line bg-panel md:flex-row">
       <div className="flex min-w-0 flex-col border-b border-line md:w-60 md:shrink-0 md:border-r md:border-b-0">
@@ -196,62 +221,146 @@ const Reader = ({ rule, root, nodeOf }: Props) => {
           </p>
         )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col bg-code-bg">
-        <div className="flex min-h-10 flex-wrap items-center gap-1.5 border-b border-line bg-panel py-1 pr-2 pl-3">
+      <CasePane
+        key={at}
+        rule={rule}
+        root={root}
+        nodeOf={nodeOf}
+        current={current}
+        shared={current.other ? sharedWith(cases, current) : null}
+      >
+        <span className="text-[12px] whitespace-nowrap text-muted">
+          {t.rules.caseOf(at + 1, cases.length)}
+        </span>
+        <button
+          type="button"
+          aria-label={t.rules.previous}
+          onClick={() => step(-1)}
+          disabled={at === 0}
+          className={STEP}
+        >
+          <ChevronIcon className="size-4 -rotate-90" />
+        </button>
+        <button
+          type="button"
+          aria-label={t.rules.next}
+          onClick={() => step(1)}
+          disabled={at === cases.length - 1}
+          className={STEP}
+        >
+          <ChevronIcon className="size-4 rotate-90" />
+        </button>
+      </CasePane>
+    </section>
+  )
+}
+
+const SIDE = 'h-7 max-w-full truncate rounded-md border px-2 font-mono text-[12px]'
+
+/** The two places of a duplicated block, as the two files one reads in turn. */
+const Sides = ({
+  places,
+  shown,
+  onShow,
+}: {
+  places: Place[]
+  shown: number
+  onShow: (index: number) => void
+}) => {
+  const t = useT()
+  return (
+    <span
+      role="group"
+      aria-label={t.duplication.sides}
+      className="flex min-w-0 flex-[1_1_10rem] flex-wrap items-center gap-1"
+    >
+      {places.map((place, index) => (
+        <button
+          key={index}
+          type="button"
+          aria-pressed={index === shown}
+          title={place.file}
+          onClick={() => onShow(index)}
+          className={cx(
+            SIDE,
+            index === shown
+              ? 'border-line bg-hover text-text'
+              : 'border-transparent text-muted hover:bg-hover hover:text-text',
+          )}
+        >
+          {splitPath(place.file).name}:{rangeOf(place)}
+        </button>
+      ))}
+    </span>
+  )
+}
+
+type PaneProps = Props & {
+  current: Violation
+  /** For a duplicated block, what else links its two files. */
+  shared: { blocks: number; lines: number } | null
+  /** The steps from a case to the next, shown in the bar. */
+  children: React.ReactNode
+}
+
+/**
+ * The code of the case being read. A duplicated block has two places: the bar names both and
+ * shows one at a time, each with its lines marked.
+ */
+const CasePane = ({ rule, root, nodeOf, current, shared, children }: PaneProps) => {
+  const t = useT()
+  const places = placesOf(current)
+  const [shown, setShown] = useState(0)
+  const place = places[shown] ?? places[0]
+  const twin = places.length === 2 ? places[1 - shown] : undefined
+  const readable = place !== undefined && !(current.missing && shown === 0)
+  const note = twin
+    ? t.duplication.also(linesOf(place ?? twin), `${twin.file}:${rangeOf(twin)}`)
+    : current.message
+  return (
+    <div className="flex min-w-0 flex-1 flex-col bg-code-bg">
+      <div className="flex min-h-10 flex-wrap items-center gap-1.5 border-b border-line bg-panel py-1 pr-2 pl-3">
+        {places.length === 2 ? (
+          <Sides places={places} shown={shown} onShow={setShown} />
+        ) : (
           <span className="min-w-0 flex-[1_1_10rem] truncate font-mono text-[12px]">
             {current.file ?? '—'}
           </span>
-          <span className="text-[12px] whitespace-nowrap text-muted">
-            {t.rules.caseOf(at + 1, cases.length)}
-          </span>
-          <button
-            type="button"
-            aria-label={t.rules.previous}
-            onClick={() => step(-1)}
-            disabled={at === 0}
-            className={STEP}
-          >
-            <ChevronIcon className="size-4 -rotate-90" />
-          </button>
-          <button
-            type="button"
-            aria-label={t.rules.next}
-            onClick={() => step(1)}
-            disabled={at === cases.length - 1}
-            className={STEP}
-          >
-            <ChevronIcon className="size-4 rotate-90" />
-          </button>
-          {GRAPH_KINDS.includes(rule.kind) && (
-            <Link
-              to={graphPath(root, {
-                ...NO_GRAPH_VIEW,
-                node: current.file ? nodeOf(current.file) : null,
-              })}
-              aria-label={t.rules.seeGraph}
-              title={t.rules.seeGraph}
-              className={STEP}
-            >
-              {TAB_ICONS.graph}
-            </Link>
-          )}
-          {readable && current.file && (
-            <EditorLink root={root} file={current.file} line={current.line} />
-          )}
-        </div>
-        {readable && current.file ? (
-          <CodePane
-            root={root}
-            path={current.file}
-            line={current.line}
-            note={current.message}
-            tone="bad"
-            className="max-h-[30rem]"
-          />
-        ) : (
-          <Finding violation={current} />
         )}
+        {children}
+        {GRAPH_KINDS.includes(rule.kind) && (
+          <Link
+            to={graphPath(root, {
+              ...NO_GRAPH_VIEW,
+              node: current.file ? nodeOf(current.file) : null,
+            })}
+            aria-label={t.rules.seeGraph}
+            title={t.rules.seeGraph}
+            className={STEP}
+          >
+            {TAB_ICONS.graph}
+          </Link>
+        )}
+        {readable && <EditorLink root={root} file={place.file} line={place.line} />}
       </div>
-    </section>
+      {readable ? (
+        <CodePane
+          root={root}
+          path={place.file}
+          line={place.line}
+          endLine={place.endLine}
+          note={note}
+          tone="bad"
+          className="max-h-[30rem]"
+        />
+      ) : (
+        <Finding violation={current} />
+      )}
+      {shared && shared.blocks > 1 && (
+        <p className="border-t border-line bg-panel px-3 py-2 text-[12px] text-muted">
+          {t.duplication.sameFiles(shared.blocks, shared.lines)}
+        </p>
+      )}
+    </div>
   )
 }

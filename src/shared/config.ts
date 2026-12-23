@@ -47,14 +47,26 @@ export type AiRuleConfig = RuleBase & {
 /** Dependencies behind their latest major version, or deprecated, as the package manager reports. */
 export type OutdatedRuleConfig = RuleBase & { kind: 'outdated'; timeoutSec?: number }
 
+/** Blocks of code written twice among the analysed files, as the project's own jscpd finds them. */
+export type DuplicationRuleConfig = RuleBase & { kind: 'duplication'; timeoutSec?: number }
+
 /** The rules that run on demand, never on every analysis. */
-export type RunRuleConfig = CommandRuleConfig | AiRuleConfig | OutdatedRuleConfig
+export type RunRuleConfig =
+  CommandRuleConfig | AiRuleConfig | OutdatedRuleConfig | DuplicationRuleConfig
 
 export type RuleConfig = StaticRuleConfig | RunRuleConfig
 
 export type RuleKind = RuleConfig['kind']
 
-export const RUN_KINDS: RuleKind[] = ['command', 'ai', 'outdated']
+export const RUN_KINDS: RuleKind[] = ['command', 'ai', 'outdated', 'duplication']
+
+/**
+ * The run rules that are a program of the project: they cost nothing, so the page starts them
+ * together, `--check` runs them, and `--skip-commands` leaves them out.
+ */
+export const PROGRAM_KINDS: RuleKind[] = ['command', 'duplication']
+
+export const isProgramKind = (kind: RuleKind) => PROGRAM_KINDS.includes(kind)
 
 /** The database rules are in beta: shown and scored, but they never gate `--check`. */
 export const DB_KINDS: RuleKind[] = ['db-layers', 'db-mutual', 'db-siblings']

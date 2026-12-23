@@ -25,6 +25,7 @@ import { branchHistory, historyEntry, readHistory, recordHistory } from '../rule
 import { findCheckInCi } from './ci'
 import { describeCommand } from './selfCommand'
 import { AI_TOOLS, FINDINGS_SCHEMA, aiInvocation } from '../rules/ai'
+import { duplicationSetup } from '../rules/duplication'
 
 const MAX_FUNCTIONS = 300
 const COMPLEXITY_EDGES = [5, 10, 15, 25]
@@ -218,5 +219,6 @@ export const analyzeProject = (
     warnings,
     history,
     ci: findCheckInCi(root),
+    duplication: duplicationSetup(root, config),
   }
 }

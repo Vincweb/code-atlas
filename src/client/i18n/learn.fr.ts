@@ -48,6 +48,10 @@ export const learnFr: typeof learnEn = {
         together
           ? `${plural(n, 'contrôle des dépendances lancé', 'contrôles des dépendances lancés')} ${when}`
           : `${n} contrôles des dépendances, le plus ancien lancé ${when}`,
+      duplication: (n: number, when: string, together: boolean) =>
+        together
+          ? `${plural(n, 'mesure de duplication lancée', 'mesures de duplication lancées')} ${when}`
+          : `${n} mesures de duplication, la plus ancienne lancée ${when}`,
     },
     text: 'Ils datent d’un commit précédent, et le score les compte tels quels.',
     gone: (findings: number, files: number) =>
@@ -202,6 +206,11 @@ export const learnFr: typeof learnEn = {
       what: 'Une dépendance en retard d’une version majeure sur sa dernière sortie, ou dépréciée par ses auteurs.',
       why: 'Plus le retard grandit, plus la mise à jour coûte ; un paquet déprécié ne reçoit plus de correctifs.',
       fix: 'Montez un paquet à la fois en lisant son changelog ; remplacez ceux qui sont dépréciés. Ne bloque jamais --check.',
+    },
+    duplication: {
+      what: 'Un bloc de code écrit deux fois : les mêmes lignes, dans deux fichiers ou deux fois dans le même.',
+      why: 'Une correction faite d’un côté s’oublie de l’autre, et les deux copies divergent.',
+      fix: 'Gardez une seule copie et appelez-la des deux endroits : une fonction, un composant ou un module partagé, dans la plus basse des deux couches. Ce qui compte comme un bloc se règle dans la configuration de jscpd.',
     },
     'db-layers': {
       what: 'Une clé étrangère d’une table d’une couche basse vers une table d’une couche plus haute.',

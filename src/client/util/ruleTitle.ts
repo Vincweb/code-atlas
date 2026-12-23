@@ -43,5 +43,7 @@ export const ruleTitle = (rule: RuleResult, rules: RuleConfig[], t: Strings) => 
       return titles.dependencyUpdates
     case 'outdated':
       return titles.outdated
+    case 'duplication':
+      return titles.duplication
   }
 }

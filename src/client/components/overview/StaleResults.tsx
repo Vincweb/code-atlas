@@ -1,3 +1,4 @@
+import { isProgramKind } from '../../../shared/config'
 import type { Analysis } from '../../../shared/types'
 import { useT } from '../../i18n'
 import { scopedPath } from '../../state/router'
@@ -31,7 +32,7 @@ export const StaleResults = ({ analysis, root }: { analysis: Analysis; root: str
   if (!groups.length) return null
 
   const stale = groups.flatMap((group) => group.rules)
-  const commands = stale.filter((rule) => rule.kind === 'command')
+  const commands = stale.filter((rule) => isProgramKind(rule.kind))
   const running = commands.some((rule) => runner.queue.includes(rule.id))
   const gone = goneIn(stale)
 

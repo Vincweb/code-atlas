@@ -22,6 +22,8 @@ type Props = {
   root: string
   path: string
   line: number | null
+  /** The last line of the block the reader came for, when it is more than a line. */
+  endLine?: number | null | undefined
   /** What is said about the line, shown under it. */
   note?: string | undefined
   tone?: 'bad' | 'warn'
@@ -79,7 +81,9 @@ const Tokens = ({ tokens }: { tokens: Token[] }) => (
  * A project file, read in place: its lines, the one the reader came for marked and brought into
  * view, and what is said about it right under. It scrolls itself, never the page around it.
  */
-export const CodePane = ({ root, path, line, note, tone = 'warn', className }: Props) => {
+export const CodePane = (props: Props) => {
+  const { root, path, line, note, tone = 'warn', className } = props
+  const last = Math.max(props.endLine ?? line ?? 0, line ?? 0)
   const t = useT()
   const file = useFile(root, path)
   const box = useRef<HTMLDivElement>(null)
@@ -116,10 +120,13 @@ export const CodePane = ({ root, path, line, note, tone = 'warn', className }: P
           {note && !line && <Note text={note} tone={tone} />}
           {lines.map((tokens, index) => {
             const number = index + 1
-            const marked = number === line
+            const marked = line !== null && number >= line && number <= last
             return (
               <div key={number}>
-                <div ref={marked ? hit : undefined} className={cx('flex', marked && MARK[tone])}>
+                <div
+                  ref={number === line ? hit : undefined}
+                  className={cx('flex', marked && MARK[tone])}
+                >
                   <span
                     className="shrink-0 px-3 text-right text-muted select-none"
                     style={{ minWidth: `${width + 3}ch` }}
@@ -128,7 +135,7 @@ export const CodePane = ({ root, path, line, note, tone = 'warn', className }: P
                   </span>
                   <Tokens tokens={tokens} />
                 </div>
-                {marked && note && <Note text={note} tone={tone} />}
+                {number === last && marked && note && <Note text={note} tone={tone} />}
               </div>
             )
           })}

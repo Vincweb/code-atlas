@@ -70,6 +70,22 @@ URL (`/project?root=<path>&tab=<tab>`), never in the server's memory.
   go back from; a filter replaces the entry. The database's graph keeps its state in memory: it
   shares its page with other views.
 
+- **Duplicated code is jscpd's job.** The `duplication` rule runs the jscpd of the project's
+  `node_modules` and reads its JSON report, written outside the project and removed after. It is
+  never downloaded: without it the rule is an error that says how to add it, and the Rules page
+  suggests it with the commands to copy, installing nothing and writing no config. The report
+  decides, not the exit code, since a threshold in the project's jscpd config may fail a run whose
+  report is whole. A block is told from its first place in path order and the list is sorted, so
+  two runs over the same code store the same thing.
+- **It is its own kind of rule, not a command**, because of how a baseline treats a rule it never
+  counted: a command compares with zero (a red lint stays red), every other kind is reported and
+  not checked. Duplicated code is there before the rule is, so as a command it would turn every
+  CI red on the day of the upgrade. As a kind of its own it waits for a baseline, then guards
+  against new blocks; and while it waits, a CI without jscpd is not failed by it either.
+- **Both places of a block are shown**, one at a time under two names in the bar, each with its
+  lines marked. The first place stays the violation's file and line, so the editor link, the
+  package that owns it and the files gone since the run keep working as for any rule.
+
 ## TypeScript comes from the analyzed project
 
 The engine loads `typescript` with `createRequire(<root>/package.json)`, so it parses and resolves

@@ -1,3 +1,4 @@
+import { isProgramKind } from '../../../shared/config'
 import type { Severity } from '../../../shared/config'
 import { commonFamilies, meanOn } from '../../../shared/compare'
 import type { FamilyScores } from '../../../shared/compare'
@@ -60,12 +61,12 @@ export const trendOf = (history: HistoryEntry[], beta: string[]) => {
   return { scope, points }
 }
 
-export type StaleKind = 'command' | 'ai' | 'outdated'
+export type StaleKind = 'command' | 'ai' | 'outdated' | 'duplication'
 
 /** The results of one kind kept from an earlier commit, and when the oldest and newest ran. */
 export type StaleGroup = { kind: StaleKind; rules: RuleResult[]; oldest: string; newest: string }
 
-const STALE_KINDS: StaleKind[] = ['command', 'ai', 'outdated']
+const STALE_KINDS: StaleKind[] = ['command', 'duplication', 'ai', 'outdated']
 
 /** The results older than the code, by kind of rule: the score counts them as they were. */
 export const staleOf = (rules: RuleResult[]): StaleGroup[] =>
@@ -89,7 +90,7 @@ export type Step = {
 }
 
 export const stepsOf = (analysis: Analysis): Step[] => {
-  const commands = analysis.rules.filter((rule) => rule.kind === 'command')
+  const commands = analysis.rules.filter((rule) => isProgramKind(rule.kind))
   const audits = analysis.rules.filter((rule) => rule.kind === 'ai')
   const steps: Step[] = [
     {

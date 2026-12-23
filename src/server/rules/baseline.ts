@@ -45,7 +45,8 @@ export const makeBaseline = (
  * recorded, so a missing one was added since — to the config, or to the defaults by a newer
  * code-atlas — and is reported, not checked, until the baseline is recorded again: upgrading must
  * not fail a CI whose code did not change. A command rule may be missing because the baseline was
- * recorded with --skip-commands; a red lint stays red, so it still compares with zero.
+ * recorded with --skip-commands; a red lint stays red, so it still compares with zero. Duplicated
+ * code is no such thing: it is there before the rule is, so it waits for a baseline like the rest.
  */
 export const isNewToBaseline = (rule: RuleResult, baseline: Baseline | null) =>
   baseline !== null && rule.kind !== 'command' && !(rule.id in baseline.violations)

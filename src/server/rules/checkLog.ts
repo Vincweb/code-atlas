@@ -50,7 +50,8 @@ const reportVerdict = (run: CheckRun, log: Log) => {
     log(
       `  ✗ ${regression.package}: ${regression.id} ${regression.after} (baseline ${regression.before})`,
     )
-  const fresh = rules.filter((rule) => isNewToBaseline(rule, baseline))
+  // A rule that could not be measured has no count to report: its error is already printed.
+  const fresh = rules.filter((rule) => rule.status !== 'error' && isNewToBaseline(rule, baseline))
   if (fresh.length)
     log(
       `⚠ Not in the baseline, so not checked: ${fresh.map((rule) => `${rule.id} (${rule.count})`).join(', ')} — run --update-baseline to start checking ${fresh.length === 1 ? 'it' : 'them'}`,
@@ -58,7 +59,7 @@ const reportVerdict = (run: CheckRun, log: Log) => {
   log(
     regressions.length === 0 && !errored
       ? '✓ No regression'
-      : `✗ ${regressions.length} regression(s)${errored ? ', a command could not run' : ''}`,
+      : `✗ ${regressions.length} regression(s)${errored ? ', a rule could not run' : ''}`,
   )
 }
 
