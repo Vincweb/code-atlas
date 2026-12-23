@@ -128,3 +128,9 @@ export const EqualIcon = ({ className }: { className?: string }) => (
     <path d="M5 9h14M5 15h14" />
   </Svg>
 )
+
+export const CheckIcon = ({ className }: { className?: string }) => (
+  <Svg className={className}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Svg>
+)

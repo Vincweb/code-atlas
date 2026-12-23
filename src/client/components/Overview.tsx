@@ -14,7 +14,7 @@ export const Overview = ({ analysis, root }: { analysis: Analysis; root: string 
   const pkg = usePkg()
   const whole = isWholeWorkspace(analysis, pkg)
   return (
-    <div className="flex flex-col gap-8 pb-10">
+    <div className="flex flex-col gap-4 pb-8">
       <Warnings warnings={analysis.warnings} compact />
       <Summary
         analysis={analysis}
@@ -24,7 +24,7 @@ export const Overview = ({ analysis, root }: { analysis: Analysis; root: string 
       <StaleResults analysis={analysis} root={root} />
       {whole && <Packages analysis={analysis} root={root} />}
       <Families analysis={analysis} root={root} />
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="flex flex-wrap items-start gap-4">
         <Priorities analysis={analysis} root={root} />
         <NextSteps analysis={analysis} root={root} />
       </div>

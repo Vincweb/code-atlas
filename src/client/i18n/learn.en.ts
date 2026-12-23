@@ -11,18 +11,17 @@ export const learnEn = {
     bad: 'The code needs attention.',
     none: 'No rule has a result yet.',
   },
-  strongest: (family: string, score: number) => `Strongest: ${family} (${score}).`,
-  weakest: (family: string, score: number) => `Weakest: ${family} (${score}).`,
   tally: (failing: number, total: number, pending: number) =>
     `${plural(failing, 'rule', 'rules')} failing out of ${total}${
       pending ? `, ${pending} not run yet` : ''
     }.`,
   sinceBaseline: (diff: number) =>
     diff === 0 ? 'Same as the baseline.' : `${moved(diff)} since the baseline.`,
-  sinceBaselineOn: (diff: number, families: number) =>
-    `${
-      diff === 0 ? 'Same as the baseline' : `${moved(diff)} since the baseline`
-    } on the ${plural(families, 'family', 'families')} it scores.`,
+  /** The move since the baseline with its date, short enough for a pill. */
+  baselineMove: (diff: number, date: string) =>
+    diff === 0 ? `Same as the baseline of ${date}` : `${moved(diff)} since the baseline of ${date}`,
+  baselineOn: (families: number) =>
+    `Measured on the ${plural(families, 'family', 'families')} the baseline scores.`,
   notInBaseline: (families: string) => `Not in the baseline, so not compared: ${families}.`,
   onlyInBaseline: (families: string) =>
     `Scored in the baseline, without a result today: ${families}.`,
@@ -59,7 +58,11 @@ export const learnEn = {
       'The history starts here: the page records a point at each analysis, --check at each run, one per commit. The curve appears with the next commit.',
     label: (n: number, min: number, max: number) =>
       `Overall score over the last ${plural(n, 'recorded commit', 'recorded commits')}, from ${min} to ${max}`,
-    points: (n: number) => plural(n, 'commit', 'commits'),
+    title: 'Trend',
+    recorded: (n: number) => plural(n, 'analysis recorded', 'analyses recorded'),
+    constant: (families: string) =>
+      `Solid line: ${families}, the families every analysis scored. Dotted: the score each one recorded.`,
+    onScope: (score: number) => `${score} on the families every analysis scored`,
     point: (entry: { at: string; commit: string | null; dirty: boolean }, score: number) =>
       `${entry.at.slice(0, 10)} · ${entry.commit?.slice(0, 7) ?? 'no commit'}${
         entry.dirty ? ' (uncommitted changes)' : ''
@@ -103,15 +106,22 @@ export const learnEn = {
   rerunCommands: (n: number) => `Run again (${n} stale)`,
   commandsRunning: 'Running…',
 
-  prioritiesTitle: 'Where to start',
-  prioritiesText: 'The failing rules that weigh most on the score, best return first.',
+  prioritiesTitle: 'Fix first',
+  prioritiesText: 'The failing rules that weigh most on the score.',
   noPriorities: 'No failing rule: nothing urgent.',
-  gain: (points: number) => `up to +${points} on its family`,
+  priorityHead: {
+    rule: 'Rule',
+    severity: 'Severity',
+    cases: 'Cases',
+    gain: 'Gain on its family',
+    action: 'Action',
+  },
+  gain: (points: number) =>
+    points < 1 ? 'under 1 point' : `+${plural(points, 'point', 'points')}`,
+  open: 'Open',
   what: 'What it means',
   why: 'Why it matters',
   fix: 'How to fix it',
-  seeCases: (n: number) => `See ${plural(n, 'case', 'cases')}`,
-  seeGraph: 'See it in the graph',
   kinds: {
     layers: {
       what: 'An import going from a lower layer up to a higher one.',
@@ -200,8 +210,8 @@ export const learnEn = {
     },
   } as Record<string, { what: string; why: string; fix: string }>,
 
-  stepsTitle: 'Next steps',
-  stepsDone: (done: number, total: number) => `${done} of ${total} done`,
+  stepsTitle: 'Setting up',
+  stepsDone: (done: number, total: number) => `${done} of ${total}`,
   steps: {
     layers: {
       title: 'Describe your layers',
@@ -234,15 +244,14 @@ export const learnEn = {
     },
   },
 
-  figuresTitle: 'The project in numbers',
-  figures: {
-    files: 'source files analysed',
-    lines: 'lines, comments included',
-    imports: 'links between files at runtime',
-    typeImports: 'type imports, which couple nothing once compiled',
-    features: 'features, per your config',
-    functions: 'functions measured',
-    cycles: 'import loops between files',
+  /** The noun after each figure of the project: "28 files", "1 import loop". */
+  stats: {
+    files: (n: number): string => (n === 1 ? 'file' : 'files'),
+    lines: (n: number): string => (n === 1 ? 'line' : 'lines'),
+    imports: (n: number): string => (n === 1 ? 'link between files' : 'links between files'),
+    features: (n: number): string => (n === 1 ? 'feature' : 'features'),
+    functions: (n: number): string => (n === 1 ? 'function measured' : 'functions measured'),
+    cycles: (n: number): string => (n === 1 ? 'import loop' : 'import loops'),
   },
 
   glossaryTitle: 'Glossary',

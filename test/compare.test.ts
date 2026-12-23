@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { comparable, compareScores, isPartial } from '../src/shared/compare'
+import { commonFamilies, comparable, compareScores, isPartial, meanOn } from '../src/shared/compare'
 
 test('the same families compare like the two overall scores', () => {
   const compared = compareScores(
@@ -52,4 +52,14 @@ test('a family in beta stays out of a comparison', () => {
     ]),
     { architecture: 100, ai: null },
   )
+})
+
+test('a series compares on the families every analysis scored', () => {
+  const check = { architecture: 100, 'clean-code': 98, tooling: null }
+  const page = { architecture: 100, 'clean-code': 96, tooling: 100, ai: 50 }
+  assert.deepEqual(commonFamilies([check, page, page]), ['architecture', 'clean-code'])
+  assert.equal(meanOn(page, ['architecture', 'clean-code']), 98)
+  // A line written before the families were recorded shares none: nothing compares.
+  assert.deepEqual(commonFamilies([check, {}]), [])
+  assert.deepEqual(commonFamilies([]), [])
 })

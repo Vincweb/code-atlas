@@ -1,13 +1,15 @@
 import { compareScores, isPartial } from '../../../shared/compare'
-import type { Comparison, FamilyScores } from '../../../shared/compare'
+import type { Comparison } from '../../../shared/compare'
 import type { HistoryEntry } from '../../../shared/types'
 import { cx } from '../../util/cx'
 import { useT } from '../../i18n'
 import { bandOf, diffText } from '../../util/score'
 import type { Band } from '../../util/score'
+import { trendOf, without } from './model'
+import type { TrendPoint } from './model'
 
-const WIDTH = 220
-const HEIGHT = 56
+const WIDTH = 320
+const HEIGHT = 64
 const PAD = 6
 const MAX_POINTS = 30
 
@@ -29,8 +31,6 @@ const FILL: Record<Band, string> = {
 const MIN_SPAN = 20
 const MARGIN = 4
 
-type Point = { x: number; y: number; entry: HistoryEntry; score: number }
-
 /** The axis around the scores shown, within 0–100: a flat line at 79 would hide a drop to 72. */
 const axisOf = (scores: number[]) => {
   const min = Math.min(...scores)
@@ -41,23 +41,18 @@ const axisOf = (scores: number[]) => {
   return { low, high: Math.min(100, low + 2 * half) }
 }
 
-const pointsOf = (entries: HistoryEntry[]): Point[] => {
-  const scored = entries.filter(
-    (entry): entry is HistoryEntry & { overall: number } => entry.overall !== null,
+/** Where each point sits: one column per analysis, the height read on a shared axis. */
+const placer = (points: TrendPoint[]) => {
+  const scores = points.flatMap((point) =>
+    point.scoped === null ? [point.recorded] : [point.recorded, point.scoped],
   )
-  const { low, high } = axisOf(scored.map((entry) => entry.overall))
-  const step = scored.length > 1 ? (WIDTH - 2 * PAD) / (scored.length - 1) : 0
-  return scored.map((entry, index) => ({
-    x: PAD + index * step,
-    y: PAD + ((high - entry.overall) / (high - low)) * (HEIGHT - 2 * PAD),
-    entry,
-    score: entry.overall,
-  }))
+  const { low, high } = axisOf(scores)
+  const step = points.length > 1 ? (WIDTH - 2 * PAD) / (points.length - 1) : 0
+  return {
+    x: (index: number) => PAD + index * step,
+    y: (score: number) => PAD + ((high - score) / (high - low)) * (HEIGHT - 2 * PAD),
+  }
 }
-
-/** An entry's family scores without some families; a line written by hand may hold none. */
-const without = (scores: FamilyScores | undefined, skipped: string[]): FamilyScores =>
-  Object.fromEntries(Object.entries(scores ?? {}).filter(([family]) => !skipped.includes(family)))
 
 /**
  * The move between the last two points, on the families both analyses scored: a `--check` that
@@ -68,8 +63,8 @@ const LastMove = ({
   previous,
   beta,
 }: {
-  last: Point
-  previous: Point
+  last: TrendPoint
+  previous: TrendPoint
   /** The families the overall score leaves out. */
   beta: string[]
 }) => {
@@ -80,7 +75,7 @@ const LastMove = ({
     without(previous.entry.families, beta),
   )
   const partial = compared !== null && isPartial(compared)
-  const diff = compared ? compared.diff : last.score - previous.score
+  const diff = compared ? compared.diff : last.recorded - previous.recorded
   const names = (families: string[]) =>
     families.map((family) => t.families[family] ?? family).join(', ')
   return (
@@ -98,65 +93,114 @@ const LastMove = ({
   )
 }
 
+const Frame = ({
+  count,
+  dashed,
+  children,
+}: {
+  count: number
+  dashed?: boolean
+  children: React.ReactNode
+}) => {
+  const words = useT().learn.trend
+  return (
+    <div
+      className={cx(
+        'flex min-w-0 flex-[2_1_320px] flex-col gap-2 rounded-xl border border-line px-4 py-3.5',
+        dashed && 'border-dashed',
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold tracking-wider text-muted uppercase">
+          {words.title}
+        </span>
+        <span className="text-[12px] text-muted">{words.recorded(count)}</span>
+      </div>
+      {children}
+    </div>
+  )
+}
+
 /**
- * The overall score at each recorded commit, oldest first: the direction the code takes, which
- * one number cannot show. The page records a point on every analysis, `--check` on every run.
+ * The score at each recorded commit, oldest first: the direction the code takes, which one number
+ * cannot show. Where the analyses did not score the same families, the solid line is their mean
+ * on the families all of them scored, and the recorded scores stay beside it, dotted.
  */
 export const Trend = ({ history, beta }: { history: HistoryEntry[]; beta: string[] }) => {
   const t = useT()
   const words = t.learn.trend
-  const points = pointsOf(history.slice(-MAX_POINTS))
+  const { scope, points } = trendOf(history.slice(-MAX_POINTS), beta)
   const last = points[points.length - 1]
   const previous = points[points.length - 2]
   if (!last || !previous)
     return (
-      <p className="max-w-[220px] text-[12px] leading-relaxed text-muted sm:text-right">
-        {words.noneYet}
-      </p>
+      <Frame count={points.length} dashed>
+        <p className="text-[12px] leading-relaxed text-pretty text-muted">{words.noneYet}</p>
+      </Frame>
     )
 
-  const band = bandOf(last.score)
-  const line = points.map((point) => `${point.x},${point.y}`).join(' ')
-  const area = `${line} ${last.x},${HEIGHT - PAD} ${points[0]?.x ?? PAD},${HEIGHT - PAD}`
-  const scores = points.map((point) => point.score)
+  const place = placer(points)
+  const main = (point: TrendPoint) => point.scoped ?? point.recorded
+  const band = bandOf(main(last))
+  const lineOf = (read: (point: TrendPoint) => number) =>
+    points.map((point, index) => `${place.x(index)},${place.y(read(point))}`).join(' ')
+  const line = lineOf(main)
+  const floor = HEIGHT - PAD
+  const area = `${line} ${place.x(points.length - 1)},${floor} ${place.x(0)},${floor}`
+  const scores = points.map((point) => point.recorded)
   const summary = words.label(points.length, Math.min(...scores), Math.max(...scores))
+  const names = scope.map((family) => t.families[family] ?? family).join(', ')
 
   return (
-    <figure className="flex shrink-0 flex-col gap-1 sm:items-end">
+    <Frame count={points.length}>
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        width={WIDTH}
-        height={HEIGHT}
         role="img"
         aria-label={summary}
-        className="max-w-full"
+        className="h-16 w-full"
+        preserveAspectRatio="none"
       >
         <title>{summary}</title>
         <polygon points={area} className={cx(FILL[band], 'opacity-10')} />
+        {scope.length > 0 && (
+          <polyline
+            points={lineOf((point) => point.recorded)}
+            fill="none"
+            strokeWidth="1.5"
+            strokeDasharray="1 4"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            className="stroke-muted"
+          />
+        )}
         <polyline
           points={line}
           fill="none"
           strokeWidth="2"
           strokeLinejoin="round"
           strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
           className={STROKE[band]}
         />
-        {points.map((point) => (
+        {points.map((point, index) => (
           <circle
             key={point.entry.at}
-            cx={point.x}
-            cy={point.y}
+            cx={place.x(index)}
+            cy={place.y(main(point))}
             r={point === last ? 3.5 : 2}
             className={cx(FILL[band], point === last ? '' : 'opacity-50')}
           >
-            <title>{words.point(point.entry, point.score)}</title>
+            <title>
+              {words.point(point.entry, point.recorded)}
+              {point.scoped !== null && ` · ${words.onScope(point.scoped)}`}
+            </title>
           </circle>
         ))}
       </svg>
-      <figcaption className="flex flex-wrap gap-x-2 text-[12px] text-muted sm:justify-end">
-        <span>{words.points(points.length)}</span>
+      <p className="text-[12px] text-muted">
         <LastMove last={last} previous={previous} beta={beta} />
-      </figcaption>
-    </figure>
+        {scope.length > 0 && <> · {words.constant(names)}</>}
+      </p>
+    </Frame>
   )
 }

@@ -109,6 +109,7 @@ export const en = {
     dependencyUpdates: 'Dependency updates automated (Dependabot, Renovate)',
     outdated: 'Dependencies a major version behind, or deprecated',
     pattern: (pattern: string) => `Pattern /${pattern}/`,
+    any: 'The any type',
     aiArch: 'Architecture review by Claude',
     aiClean: 'Clean code review by Claude',
   },
@@ -117,13 +118,6 @@ export const en = {
 
   overview: {
     overall: 'Overall score',
-    files: 'Files',
-    lines: 'Lines',
-    imports: 'Imports',
-    typeImports: 'Type imports',
-    features: 'Features',
-    functions: 'Functions',
-    cycles: 'Cycles',
     warnings: (n: number) => `${n} ${n === 1 ? 'warning' : 'warnings'}`,
     incomplete: (n: number) =>
       `⚠ ${n} ${n === 1 ? 'warning' : 'warnings'}: the analysis may be incomplete`,

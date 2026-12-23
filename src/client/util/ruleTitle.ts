@@ -1,3 +1,4 @@
+import { ANY_PATTERN } from '../../shared/config'
 import type { RuleConfig } from '../../shared/config'
 import type { RuleResult } from '../../shared/types'
 import type { Strings } from '../i18n'
@@ -25,7 +26,7 @@ export const ruleTitle = (rule: RuleResult, rules: RuleConfig[], t: Strings) => 
     case 'max-params':
       return titles.maxParams(configured.max)
     case 'pattern':
-      return titles.pattern(configured.pattern)
+      return configured.pattern === ANY_PATTERN ? titles.any : titles.pattern(configured.pattern)
     case 'command':
       return rule.title
     case 'ai':
