@@ -175,7 +175,7 @@ export const auditsEn = {
   showSchema: 'See the schema',
   hideSchema: 'Hide the schema',
   listTitle: 'This project’s audits',
-  listText: 'Each audit is an “ai” rule of code-atlas.json. Run it here or from the Rules tab.',
+  listText: 'Each audit is an “ai” rule of code-atlas.json. Run it here or from the Rules page.',
   none: 'No AI audit in the config.',
   rulePrompt: 'The rule’s instruction',
   showFull: 'See the full prompt',

@@ -71,7 +71,7 @@ export const securityFr: typeof securityEn = {
   tooling: {
     title: 'Strix dans l’outillage du projet',
     intro:
-      'Au-delà de cet onglet, Strix peut scanner chaque pull request en CI, et ses skills apprennent à Claude Code à le lancer et à corriger ce qu’il trouve.',
+      'Au-delà de cette page, Strix peut scanner chaque pull request en CI, et ses skills apprennent à Claude Code à le lancer et à corriger ce qu’il trouve.',
     ciFound: (file: string) => `Scan en CI · ${file}`,
     ciMissing: 'Aucun scan Strix en CI',
     ciMissingText:

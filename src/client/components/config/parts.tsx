@@ -18,7 +18,7 @@ export const Section = ({
 }) => (
   <section
     id={id}
-    className="flex scroll-mt-6 flex-col gap-3 rounded-2xl border border-line bg-panel p-5"
+    className="flex scroll-mt-20 flex-col gap-3 rounded-2xl border border-line bg-panel p-5"
   >
     <header className="flex flex-wrap items-start gap-3">
       <div className="min-w-0 flex-1">

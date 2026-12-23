@@ -92,7 +92,7 @@ export const learnEn = {
     ai: 'Reviews by Claude, on demand, of what a rule cannot measure.',
   } as Record<string, string>,
   familyIdle: {
-    tooling: 'Not run yet: commands run from the Rules tab.',
+    tooling: 'Not run yet: commands run from the Rules page.',
     ai: 'Not run yet: an audit takes Claude a few minutes, so it runs on demand.',
     other: 'No result yet.',
   },
@@ -161,7 +161,7 @@ export const learnEn = {
     command: {
       what: 'One of your project’s commands failed.',
       why: 'A red lint, type check or test is a problem your tools already found.',
-      fix: 'Open the command’s output in the Rules tab and fix the errors it lists.',
+      fix: 'Open the command’s output in the Rules page and fix the errors it lists.',
     },
     ai: {
       what: 'A problem Claude found while reading the code.',
@@ -171,7 +171,7 @@ export const learnEn = {
     docs: {
       what: 'A feature without a doc: no README.md, AGENTS.md or CLAUDE.md in its folder, nor where the config’s “docs” points.',
       why: 'What it is for lives only in the heads of those who wrote it: a newcomer, a reviewer or an agent has to rebuild it from the code.',
-      fix: 'Add a short README.md to its folder — what it is for, its entry points, what it depends on. The Docs tab has Claude Code draft it.',
+      fix: 'Add a short README.md to its folder — what it is for, its entry points, what it depends on. The Docs page has Claude Code draft it.',
     },
     'dependency-updates': {
       what: 'Nothing proposes dependency updates: no Dependabot or Renovate config.',

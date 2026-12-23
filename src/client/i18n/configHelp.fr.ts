@@ -140,7 +140,7 @@ export const configHelpFr: typeof configHelpEn = {
       'Pas de couches de base : la vue Features montre des niveaux de dépendance et la règle des clés remontantes ne s’applique pas. Décrivez-les sous "database": { "layers": [...] }.',
     junctions: 'Tables de jonction',
     noJunctions: 'Aucune détectée.',
-    seeTab: 'Ouvrir l’onglet Base de données',
+    seeTab: 'Ouvrir la page Base de données',
   },
   aiAudits: {
     title: 'Réglages des audits IA',

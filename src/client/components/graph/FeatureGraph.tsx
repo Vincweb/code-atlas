@@ -190,7 +190,7 @@ const Inner = ({ graph, storageKey, showCycles = true, onOpen, docOf }: Props) =
           )}
         </div>
         {panelOpen ? (
-          <aside className="flex flex-col gap-3 rounded-xl border border-line bg-panel p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:w-96 lg:shrink-0 lg:overflow-y-auto">
+          <aside className="flex flex-col gap-3 rounded-xl border border-line bg-panel p-4 lg:sticky lg:top-[4.25rem] lg:max-h-[calc(100vh-5.25rem)] lg:w-96 lg:shrink-0 lg:overflow-y-auto">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">
                 {words.panel}
@@ -225,7 +225,7 @@ const Inner = ({ graph, storageKey, showCycles = true, onOpen, docOf }: Props) =
             onClick={() => setPanelOpen(true)}
             title={words.expandPanel}
             aria-label={words.expandPanel}
-            className="flex items-center justify-center gap-2 rounded-xl border border-line bg-panel px-3 py-2 text-muted hover:bg-hover hover:text-text lg:sticky lg:top-4 lg:w-11 lg:flex-col lg:py-4"
+            className="flex items-center justify-center gap-2 rounded-xl border border-line bg-panel px-3 py-2 text-muted hover:bg-hover hover:text-text lg:sticky lg:top-[4.25rem] lg:w-11 lg:flex-col lg:py-4"
           >
             <ChevronIcon className="size-4 rotate-180" />
             <span className="text-[12px] lg:[writing-mode:vertical-rl]">{words.panel}</span>

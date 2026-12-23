@@ -138,7 +138,7 @@ export const configHelpEn = {
       'No database layers: the Features view shows dependency levels and the upward-keys rule does not apply. Describe them under "database": { "layers": [...] }.',
     junctions: 'Junction tables',
     noJunctions: 'None detected.',
-    seeTab: 'Open the Database tab',
+    seeTab: 'Open the Database page',
   },
   aiAudits: {
     title: 'AI audit settings',

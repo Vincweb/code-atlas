@@ -212,12 +212,7 @@ export const TabSkeleton = ({ tab }: { tab: Tab }) => {
   }
 }
 
-export const HeaderSkeleton = () => (
-  <span className="flex flex-col gap-1.5">
-    <Bone className="h-4 w-40" />
-    <Bone className="h-3 w-80 max-w-full" />
-  </span>
-)
+export const HeaderSkeleton = () => <Bone className="h-4 w-32" />
 
 export const ProgressBar = () => (
   <span aria-hidden="true" className="block h-0.5 overflow-hidden">

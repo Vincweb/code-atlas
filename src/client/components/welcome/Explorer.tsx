@@ -16,7 +16,7 @@ import {
   SearchIcon,
   TerminalIcon,
 } from '../icons'
-import { tildePath } from './RecentProjects'
+import { tildePath } from '../../util/path'
 
 const openProject = (dir: string) => navigate(projectPath(dir))
 
@@ -155,11 +155,7 @@ export const Explorer = ({ places, home }: { places: Place[]; home: string | und
   const homeDir = data?.home ?? home ?? ''
 
   return (
-    <section className="flex min-w-0 flex-col gap-3">
-      <h3 className="text-[11px] font-semibold tracking-wide text-muted uppercase">
-        {t.explorer.title}
-      </h3>
-
+    <div className="flex min-w-0 flex-col gap-2.5">
       <div className="flex flex-wrap gap-1.5" aria-label={t.explorer.places}>
         {places.map((place) => (
           <PlaceChip
@@ -171,7 +167,7 @@ export const Explorer = ({ places, home }: { places: Place[]; home: string | und
         ))}
       </div>
 
-      <div className="flex flex-col overflow-hidden rounded-xl border border-line bg-bg">
+      <div className="flex flex-col overflow-hidden rounded-xl border border-line bg-panel">
         <div className="flex items-center gap-1 border-b border-line px-2 py-1.5">
           <button
             type="button"
@@ -283,6 +279,6 @@ export const Explorer = ({ places, home }: { places: Place[]; home: string | und
         )}
         <p className="border-t border-line px-3 py-1.5 text-[11px] text-muted">{t.explorer.hint}</p>
       </div>
-    </section>
+    </div>
   )
 }

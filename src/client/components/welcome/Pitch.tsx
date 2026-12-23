@@ -39,17 +39,19 @@ const ICONS = [
   </Icon>,
 ]
 
+const HEADING =
+  'flex min-h-7 items-center text-[11px] font-semibold tracking-wider text-muted uppercase'
+const CARD = 'rounded-xl border border-line bg-panel p-4'
+
+/** What the tool shows, where the recent projects will be: only on a first launch. */
 export const Features = () => {
   const t = useT()
   return (
-    <section className="flex flex-col gap-4 py-8">
-      <h2 className="text-[20px] font-semibold tracking-tight">{t.landing.featuresTitle}</h2>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <section className="flex flex-col gap-2.5">
+      <h2 className={HEADING}>{t.landing.featuresTitle}</h2>
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         {t.landing.features.map((feature, index) => (
-          <article
-            key={feature.title}
-            className="flex flex-col gap-2 rounded-xl border border-line bg-panel p-4"
-          >
+          <article key={feature.title} className={`flex flex-col gap-2 ${CARD}`}>
             <span className="flex size-9 items-center justify-center rounded-lg bg-accent/10 text-accent">
               {ICONS[index]}
             </span>
@@ -62,20 +64,22 @@ export const Features = () => {
   )
 }
 
-export const Steps = () => {
+export const Steps = ({ first }: { first: boolean }) => {
   const t = useT()
   return (
-    <section className="flex flex-col gap-4 py-8">
-      <h2 className="text-[20px] font-semibold tracking-tight">{t.landing.stepsTitle}</h2>
-      <ol className="grid grid-cols-1 gap-3 md:grid-cols-3">
+    <section className={`mt-auto ${CARD}`}>
+      <h2 className="text-[14px] font-semibold">
+        {first ? t.landing.stepsTitle : t.landing.stepsTitleNew}
+      </h2>
+      <ol className="mt-3.5 flex flex-col gap-2.5">
         {t.landing.steps.map((step, index) => (
-          <li key={step.title} className="flex gap-3 rounded-xl border border-line bg-panel p-4">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-[13px] font-semibold text-white">
+          <li key={step.title} className="flex items-start gap-3">
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-[12px] font-semibold text-white">
               {index + 1}
             </span>
-            <span className="flex min-w-0 flex-col gap-1.5">
-              <span className="text-[14px] font-semibold">{step.title}</span>
-              <code className="w-fit rounded bg-code-bg px-2 py-0.5 font-mono text-[12px]">
+            <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="font-semibold">{step.title}</span>
+              <code className="rounded bg-code-bg px-1.5 py-0.5 font-mono text-[12px] break-all">
                 {step.command}
               </code>
               <span className="text-muted">{step.text}</span>
@@ -91,28 +95,15 @@ export const ClaudeCode = () => {
   const t = useT()
   const words = t.landing.mcp
   return (
-    <section className="flex flex-col gap-4 py-8">
-      <h2 className="text-[20px] font-semibold tracking-tight">{words.title}</h2>
-      <div className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-panel p-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="flex flex-col gap-3">
-          <p className="leading-relaxed text-muted">{words.text}</p>
-          <span className="flex items-center gap-2">
-            <code className="min-w-0 flex-1 rounded bg-code-bg px-3 py-2 font-mono text-[12px] break-all">
-              {MCP_INSTALL}
-            </code>
-            <CopyButton text={MCP_INSTALL} />
-          </span>
-          <p className="text-[12px] leading-relaxed text-muted">{words.note}</p>
-        </div>
-        <ul className="flex flex-col gap-1.5 text-[12px] leading-relaxed text-muted">
-          {words.tools.map(([name, what]) => (
-            <li key={name} className="flex gap-2">
-              <code className="shrink-0 font-mono text-text">{name}</code>
-              <span>{what}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <section className={CARD}>
+      <h2 className="text-[14px] font-semibold">{words.title}</h2>
+      <p className="mt-1.5 leading-relaxed text-muted">{words.text}</p>
+      <span className="mt-2.5 flex items-start gap-2">
+        <code className="min-w-0 flex-1 rounded-lg border border-line bg-code-bg px-2.5 py-1.5 font-mono text-[12px] break-all">
+          {MCP_INSTALL}
+        </code>
+        <CopyButton text={MCP_INSTALL} />
+      </span>
     </section>
   )
 }
@@ -120,7 +111,7 @@ export const ClaudeCode = () => {
 export const Trust = () => {
   const t = useT()
   return (
-    <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 py-6 text-muted">
+    <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
       {t.landing.trust.map((item) => (
         <li key={item} className="flex items-center gap-2">
           <span className="size-1.5 rounded-full bg-good" aria-hidden="true" />
