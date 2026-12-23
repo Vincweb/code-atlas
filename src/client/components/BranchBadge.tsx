@@ -13,7 +13,7 @@ export const BranchBadge = ({
   if (!branch) return null
   if (defaultBranch && branch !== defaultBranch)
     return (
-      <span title={t.project.offDefault(branch, defaultBranch)}>
+      <span className="flex min-w-0" title={t.project.offDefault(branch, defaultBranch)}>
         <Badge className="max-w-[16rem] truncate border-warn-line bg-warn-bg font-mono text-warn">
           ⚠ {branch}
         </Badge>

@@ -65,7 +65,7 @@ export const securityEn = {
   tooling: {
     title: 'Strix in the project’s tooling',
     intro:
-      'Beyond this tab, Strix can scan every pull request in CI, and its skills teach Claude Code to run it and fix what it finds.',
+      'Beyond this page, Strix can scan every pull request in CI, and its skills teach Claude Code to run it and fix what it finds.',
     ciFound: (file: string) => `Scan in CI · ${file}`,
     ciMissing: 'No Strix scan in CI',
     ciMissingText:

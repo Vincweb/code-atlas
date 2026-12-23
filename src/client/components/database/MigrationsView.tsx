@@ -166,7 +166,7 @@ export const MigrationsView = ({ db, root }: { db: DatabaseResult; root: string 
           </ol>
         </div>
         {selectedRow && (
-          <aside className="flex flex-col gap-3 rounded-xl border border-line bg-panel p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:w-[26rem] lg:shrink-0 lg:overflow-y-auto">
+          <aside className="flex flex-col gap-3 rounded-xl border border-line bg-panel p-4 lg:sticky lg:top-[4.25rem] lg:max-h-[calc(100vh-5.25rem)] lg:w-[26rem] lg:shrink-0 lg:overflow-y-auto">
             <div className="flex items-start gap-2">
               <h3 className="min-w-0 flex-1 font-mono text-[12px] font-semibold break-all">
                 {selectedRow.folder}

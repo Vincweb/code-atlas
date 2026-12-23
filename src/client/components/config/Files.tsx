@@ -79,7 +79,7 @@ export const ReferenceSection = () => {
   const t = useT()
   const help = t.configHelp.reference
   return (
-    <details id="reference" className="scroll-mt-6 rounded-2xl border border-line bg-panel p-5">
+    <details id="reference" className="scroll-mt-20 rounded-2xl border border-line bg-panel p-5">
       <summary className="cursor-pointer text-[16px] font-semibold tracking-tight">
         {help.title}
       </summary>

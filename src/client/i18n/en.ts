@@ -7,6 +7,7 @@ import { securityEn } from './security.en'
 import { packagesEn } from './packages.en'
 import { databaseEn } from './database.en'
 import { docsEn } from './docs.en'
+import { navEn } from './nav.en'
 
 /**
  * Every word the page shows, in English. The French file mirrors this object key for key, and the
@@ -29,7 +30,6 @@ export const en = {
   },
 
   welcome: {
-    madeFor: 'Made for TypeScript projects and Claude Code · MIT',
     hasConfig: 'configured',
     localOnly: 'Reads your code locally; writes only under .code-atlas/ when you run a rule.',
   },
@@ -40,17 +40,9 @@ export const en = {
     language: 'Language',
   },
 
-  recent: {
-    title: 'Recent projects',
-    empty: 'No project opened yet. Browse your folders to pick one — it will show up here.',
-    remove: 'Remove from recent projects',
-    score: 'Overall score at the last analysis',
-  },
+  recent: { title: 'Recent projects' },
 
   explorer: {
-    show: 'Browse my folders',
-    hide: 'Hide the explorer',
-    title: 'Explore your folders',
     places: 'Places',
     home: 'Home',
     filter: 'Filter this folder…',
@@ -90,7 +82,7 @@ export const en = {
     security: 'Security',
     metrics: 'Metrics',
     database: 'Database',
-    config: 'Config',
+    config: 'Configuration',
   },
 
   families: {
@@ -261,6 +253,7 @@ export const en = {
   security: securityEn,
   database: databaseEn,
   docs: docsEn,
+  nav: navEn,
 
   configHelp: configHelpEn,
 

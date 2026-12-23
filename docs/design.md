@@ -8,6 +8,22 @@ A CLI that starts a local `node:http` server and serves a React page built by Vi
 drizzle-graph and claude-context-viewer. **Zero runtime dependencies.** The project shown is in the
 URL (`/project?root=<path>&tab=<tab>`), never in the server's memory.
 
+## The page: a side menu, and the projects first
+
+- **A project's pages sit in a side menu**, grouped by what one comes for: Overview, then
+  Understand (Graph, Docs, Metrics, Database), then Fix (Rules, AI audits, Security), Config at the
+  foot. Nine tabs in a row no longer fitted a 1440 px window in French and scrolled sideways, which
+  hid the last ones with their counts. The menu folds to a rail of icons, where a dot stands for a
+  count that asks for a look; under 1024 px it is a drawer. The URLs did not change: `tab=` still
+  names the page, so a saved link opens what it opened.
+- **The folder's path left the title line** for the project switcher at the head of the menu: it
+  took the width of the page to say what the project's name already says.
+- **The start page lists the recent projects first**, each with how it stood at its last analysis:
+  scores per family, failing rules, results older than the code, the move since the baseline. They
+  are kept in the browser (`localStorage`, the last eight), so the page says it without analysing
+  anything; an entry saved by an earlier version shows what it has. The pitch keeps the place of
+  the projects only on a first launch, and the folder explorer is always open beside them.
+
 ## TypeScript comes from the analyzed project
 
 The engine loads `typescript` with `createRequire(<root>/package.json)`, so it parses and resolves

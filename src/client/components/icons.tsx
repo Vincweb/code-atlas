@@ -73,3 +73,58 @@ export const SparkIcon = ({ className }: { className?: string }) => (
     <path d="M18 15.5v4M16 17.5h4" />
   </Svg>
 )
+
+export const MenuIcon = ({ className }: { className?: string }) => (
+  <Svg className={className}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </Svg>
+)
+
+/** A window with its side panel: folds and unfolds the project's menu. */
+export const PanelIcon = ({ className }: { className?: string }) => (
+  <Svg className={className}>
+    <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
+    <path d="M9 4.5v15" />
+  </Svg>
+)
+
+export const RefreshIcon = ({ className }: { className?: string }) => (
+  <Svg className={className}>
+    <path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.3L20 15.5M20 20v-4.5h-4.5" />
+  </Svg>
+)
+
+export const CloseIcon = ({ className }: { className?: string }) => (
+  <Svg className={className}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </Svg>
+)
+
+export const CopyIcon = ({ className }: { className?: string }) => (
+  <Svg className={className}>
+    <rect x="9" y="9" width="11" height="11" rx="2" />
+    <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+  </Svg>
+)
+
+export const BranchIcon = ({ className }: { className?: string }) => (
+  <Svg className={className}>
+    <circle cx="6" cy="5" r="2" />
+    <circle cx="6" cy="19" r="2" />
+    <circle cx="18" cy="8" r="2" />
+    <path d="M6 7v10M18 10c0 4-6 3-6 7" />
+  </Svg>
+)
+
+export const ClockIcon = ({ className }: { className?: string }) => (
+  <Svg className={className}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5V12l3 2" />
+  </Svg>
+)
+
+export const EqualIcon = ({ className }: { className?: string }) => (
+  <Svg className={className}>
+    <path d="M5 9h14M5 15h14" />
+  </Svg>
+)

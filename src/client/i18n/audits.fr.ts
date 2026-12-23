@@ -179,7 +179,7 @@ export const auditsFr: typeof auditsEn = {
   hideSchema: 'Masquer le schéma',
   listTitle: 'Les audits de ce projet',
   listText:
-    'Chaque audit est une règle « ai » de code-atlas.json. Lancez-le ici ou depuis l’onglet Règles.',
+    'Chaque audit est une règle « ai » de code-atlas.json. Lancez-le ici ou depuis la page Règles.',
   none: 'Aucun audit IA dans la config.',
   rulePrompt: 'La consigne de la règle',
   showFull: 'Voir le prompt complet',

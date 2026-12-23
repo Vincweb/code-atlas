@@ -101,7 +101,7 @@ export const learnFr: typeof learnEn = {
     ai: 'Des relectures par Claude, à la demande, de ce qu’une règle ne sait pas mesurer.',
   },
   familyIdle: {
-    tooling: 'Pas encore lancées : les commandes se lancent depuis l’onglet Règles.',
+    tooling: 'Pas encore lancées : les commandes se lancent depuis la page Règles.',
     ai: 'Pas encore lancés : un audit prend quelques minutes à Claude, il se lance à la demande.',
     other: 'Pas encore de résultat.',
   },
@@ -171,7 +171,7 @@ export const learnFr: typeof learnEn = {
     command: {
       what: 'Une commande de votre projet a échoué.',
       why: 'Un lint, un typage ou un test rouge, c’est un problème que vos outils ont déjà trouvé.',
-      fix: 'Ouvrir la sortie de la commande dans l’onglet Règles et corriger les erreurs listées.',
+      fix: 'Ouvrir la sortie de la commande dans la page Règles et corriger les erreurs listées.',
     },
     ai: {
       what: 'Un problème relevé par Claude en relisant le code.',
@@ -181,7 +181,7 @@ export const learnFr: typeof learnEn = {
     docs: {
       what: 'Une feature sans doc : ni README.md, ni AGENTS.md, ni CLAUDE.md dans son dossier, ni là où pointe « docs » dans la config.',
       why: 'Sa raison d’être n’existe que dans la tête de ceux qui l’ont écrite : un nouveau venu, un relecteur ou un agent doit la reconstituer depuis le code.',
-      fix: 'Ajoutez un court README.md dans son dossier — à quoi elle sert, ses points d’entrée, ce dont elle dépend. L’onglet Docs le fait rédiger par Claude Code.',
+      fix: 'Ajoutez un court README.md dans son dossier — à quoi elle sert, ses points d’entrée, ce dont elle dépend. La page Docs le fait rédiger par Claude Code.',
     },
     'dependency-updates': {
       what: 'Rien ne propose de mise à jour des dépendances : ni Dependabot ni Renovate configuré.',

@@ -43,7 +43,7 @@ export const ConfigTab = ({ analysis, root }: { analysis: Analysis; root: string
       <Intro analysis={analysis} root={root} draft={draft} onDraft={generate} />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[12rem_minmax(0,1fr)]">
         <nav className="hidden lg:block">
-          <div className="sticky top-4 flex flex-col gap-0.5">
+          <div className="sticky top-[4.25rem] flex flex-col gap-0.5">
             <span className="mb-1 px-2 text-[11px] font-semibold tracking-wide text-muted uppercase">
               {help.nav}
             </span>

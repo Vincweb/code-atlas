@@ -7,6 +7,7 @@ import { securityFr } from './security.fr'
 import { packagesFr } from './packages.fr'
 import { databaseFr } from './database.fr'
 import { docsFr } from './docs.fr'
+import { navFr } from './nav.fr'
 
 export const fr: Strings = {
   locale: 'fr-FR',
@@ -25,7 +26,6 @@ export const fr: Strings = {
   },
 
   welcome: {
-    madeFor: 'Conçu pour les projets TypeScript et Claude Code · MIT',
     hasConfig: 'configuré',
     localOnly:
       'Lit votre code en local ; n’écrit que sous .code-atlas/ quand vous lancez une règle.',
@@ -37,18 +37,9 @@ export const fr: Strings = {
     language: 'Langue',
   },
 
-  recent: {
-    title: 'Projets récents',
-    empty:
-      'Aucun projet ouvert pour l’instant. Parcourez vos dossiers pour en choisir un — il apparaîtra ici.',
-    remove: 'Retirer des projets récents',
-    score: 'Score global à la dernière analyse',
-  },
+  recent: { title: 'Projets récents' },
 
   explorer: {
-    show: 'Parcourir mes dossiers',
-    hide: 'Masquer l’explorateur',
-    title: 'Explorer vos dossiers',
     places: 'Emplacements',
     home: 'Dossier personnel',
     filter: 'Filtrer ce dossier…',
@@ -88,7 +79,7 @@ export const fr: Strings = {
     security: 'Sécurité',
     metrics: 'Métriques',
     database: 'Base de données',
-    config: 'Config',
+    config: 'Configuration',
   },
 
   families: {
@@ -260,6 +251,7 @@ export const fr: Strings = {
   security: securityFr,
   database: databaseFr,
   docs: docsFr,
+  nav: navFr,
 
   configHelp: configHelpFr,
 

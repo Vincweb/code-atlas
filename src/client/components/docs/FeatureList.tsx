@@ -88,7 +88,7 @@ export const FeatureList = ({
     .filter((group) => group.entries.length > 0)
 
   return (
-    <aside className="flex min-w-0 flex-col gap-2 rounded-2xl border border-line bg-panel p-3 lg:sticky lg:top-14 lg:max-h-[calc(100vh-4.5rem)]">
+    <aside className="flex min-w-0 flex-col gap-2 rounded-2xl border border-line bg-panel p-3 lg:sticky lg:top-[4.25rem] lg:max-h-[calc(100vh-5.25rem)]">
       <label className="flex items-center gap-2 rounded-lg border border-line bg-bg px-2.5 py-1.5 focus-within:border-accent">
         <SearchIcon className="size-3.5 shrink-0 text-muted" />
         <input

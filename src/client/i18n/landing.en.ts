@@ -1,8 +1,13 @@
+import { plural } from './plural'
+
 export const landingEn = {
   eyebrow: 'Architecture · Clean code · AI audits',
   title: 'See the shape of your code.',
   titleAccent: 'And where it is slipping.',
   lead: 'code-atlas reads your TypeScript project with its own compiler, groups files into features, places them in your layers and flags every dependency that climbs back up or goes round in circles. Scripted rules, your project’s commands and AI audits add up to one score per family.',
+  /** The lead once projects are listed below: the page is then a way back in, not a pitch. */
+  leadShort:
+    'code-atlas reads your TypeScript project with its own compiler, groups files into features, places them in your layers and flags every dependency that climbs back up or goes round in circles.',
   cta: 'Open a project',
   copyCommand: 'Copy the command',
   copied: 'Copied',
@@ -28,6 +33,7 @@ export const landingEn = {
     },
   ],
   stepsTitle: 'Up and running in three steps',
+  stepsTitleNew: 'Three steps to start on a new project',
   steps: [
     { title: 'Run it', command: 'npx @vincweb/code-atlas', text: 'in your project’s folder.' },
     {
@@ -47,19 +53,22 @@ export const landingEn = {
     'Your project’s own TypeScript',
     'AI through your Claude Code',
   ],
-  openTitle: 'Open a project',
-  openText: 'Pick up where you left off, or browse to any TypeScript project on this machine.',
+  openFolder: 'Open a folder',
+  recent: {
+    failing: (failing: number, total: number) =>
+      failing === 0
+        ? `${plural(total, 'rule', 'rules')}, none failing`
+        : `${failing} of ${plural(total, 'rule', 'rules')} failing`,
+    notRun: 'not run',
+    same: 'same as the baseline',
+    moved: (diff: number) =>
+      `${diff > 0 ? '+' : ''}${diff} ${Math.abs(diff) === 1 ? 'point' : 'points'} since the baseline`,
+    stale: (n: number) => plural(n, 'stale result', 'stale results'),
+    note: (max: number) => `The last ${max} projects opened, kept in this browser.`,
+    remove: (name: string) => `Remove ${name} from recent projects`,
+  },
   mcp: {
     title: 'Give Claude Code the map',
-    text: 'code-atlas is also an MCP server: Claude Code reads the graph, the violations and the scores of the project while it works, and checks that nothing regressed before it stops. One command, from the project’s folder:',
-    note: 'It writes .mcp.json at the project root — commit it, and every Claude Code session on the project gets the tools. No dependency, no key: the server runs on your machine.',
-    tools: [
-      ['overview', 'the scores, every rule with its count, the recent history'],
-      ['violations', 'each one at file:line, by rule or file'],
-      ['edges', 'the dependencies between features, the red ones first'],
-      ['feature', 'one feature: its layer, files and coupling'],
-      ['check', 'the ratchet against the baseline, as --check'],
-      ['config', 'the format of code-atlas.json, before editing it'],
-    ] as [string, string][],
+    text: 'code-atlas is also an MCP server: Claude Code reads the graph, the violations and the scores while it works. One command, from the project’s folder:',
   },
 }
