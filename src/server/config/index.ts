@@ -313,7 +313,7 @@ const resolveConfig = (root: string, raw: AtlasConfig): ResolvedConfig => {
     layers,
     allow: raw.allow ?? [],
     rules,
-    ai: { model: raw.ai?.model ?? 'sonnet', language: raw.ai?.language ?? 'English' },
+    ai: { model: raw.ai?.model ?? 'opus', language: raw.ai?.language ?? 'English' },
     database,
   }
 }

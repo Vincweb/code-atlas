@@ -668,7 +668,7 @@
       "properties": {
         "model": {
           "type": "string",
-          "description": "What Claude Code's --model takes: an alias (opus, sonnet, haiku, fable), which follows the latest model of its line, or a full model name to pin one. Default: sonnet."
+          "description": "What Claude Code's --model takes: an alias (opus, sonnet, haiku, fable), which follows the latest model of its line, or a full model name to pin one. Default: opus."
         },
         "language": {
           "type": "string",
