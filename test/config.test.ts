@@ -34,7 +34,7 @@ test('defaults without a file', () => {
   assert.deepEqual(config.include, ['src/**'])
   assert.deepEqual(config.features, ['src/*'])
   assert.equal(config.tsconfig, 'tsconfig.json')
-  assert.deepEqual(config.ai, { model: 'sonnet', language: 'English' })
+  assert.deepEqual(config.ai, { model: 'opus', language: 'English' })
   assert.ok(config.rules.some((rule) => rule.id === 'CC-ANY'))
 })
 
@@ -62,7 +62,7 @@ test('file and cli sources', () => {
   })
   const file = loadConfig(root)
   assert.equal(file.source, 'file')
-  assert.deepEqual(file.config.ai, { model: 'sonnet', language: 'French' })
+  assert.deepEqual(file.config.ai, { model: 'opus', language: 'French' })
   assert.equal(loadConfig(root, join(root, 'other.json')).source, 'cli')
 })
 
@@ -75,7 +75,7 @@ test('the dropped spending cap is accepted in an older config and left out of th
   })
   const { config, source } = loadConfig(root)
   assert.equal(source, 'file')
-  assert.deepEqual(config.ai, { model: 'sonnet', language: 'English' })
+  assert.deepEqual(config.ai, { model: 'opus', language: 'English' })
   assert.equal('budgetUsd' in (config.rules[0] ?? {}), false)
 })
 

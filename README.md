@@ -274,7 +274,9 @@ commit can disagree.
 The model is `ai.model` in the config, or a rule's own `model`: whatever Claude Code's `--model`
 takes. An alias — `opus`, `sonnet`, `haiku`, `fable` — follows the latest model of its line, so
 nothing has to be edited when a new one comes out; a full model name pins one. Each result keeps the
-model that answered, and the page shows it.
+model that answered, and the page shows it. The default is `opus`, the model Anthropic recommends
+starting from for work on code; `"ai": { "model": "sonnet" }` runs the audits on a faster, cheaper
+one.
 
 ## Security tests
 

@@ -181,7 +181,7 @@ export const configHelpFr: typeof configHelpEn = {
       ['layers', 'Les couches, de haut en bas, avec leurs features.', 'aucune'],
       ['allow', 'Paires [de, vers] acceptées malgré les couches.', 'aucune'],
       ['rules', 'Les règles à vérifier.', 'jeu par défaut'],
-      ['ai', 'Modèle et langue des audits IA.', 'sonnet · English'],
+      ['ai', 'Modèle et langue des audits IA.', 'opus · English'],
       [
         'database',
         'La config Drizzle à lire, les tables de chaque feature, leurs couches (bêta).',

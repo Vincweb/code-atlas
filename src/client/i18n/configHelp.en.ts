@@ -179,7 +179,7 @@ export const configHelpEn = {
       ['layers', 'The layers, top to bottom, with their features.', 'none'],
       ['allow', '[from, to] pairs accepted despite the layers.', 'none'],
       ['rules', 'The rules to check.', 'default set'],
-      ['ai', 'Model and language of the AI audits.', 'sonnet · English'],
+      ['ai', 'Model and language of the AI audits.', 'opus · English'],
       [
         'database',
         'The Drizzle config to read, the tables of each feature, their layers (beta).',
