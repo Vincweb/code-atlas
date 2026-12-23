@@ -8,10 +8,13 @@ export const ClaudeActions = ({
   prompt,
   cwd,
   primary = false,
+  compact = false,
 }: {
   prompt: string
   cwd: string
   primary?: boolean
+  /** Only the two buttons, for a header: no hint, and the prompt is not shown. */
+  compact?: boolean
 }) => {
   const t = useT()
   const [copied, setCopied] = useState(false)
@@ -52,12 +55,14 @@ export const ClaudeActions = ({
           {launch === 'done' ? t.claude.opened : t.claude.open}
         </Button>
         <Button onClick={copy}>{copied ? t.claude.copied : t.claude.copy}</Button>
-        <Button onClick={() => setOpen((on) => !on)} aria-expanded={open}>
-          {open ? t.claude.hide : t.claude.show}
-        </Button>
+        {!compact && (
+          <Button onClick={() => setOpen((on) => !on)} aria-expanded={open}>
+            {open ? t.claude.hide : t.claude.show}
+          </Button>
+        )}
       </span>
       {error && <span className="text-[12px] text-bad">{t.claude.failed(error)}</span>}
-      <span className="text-[11px] text-muted">{t.claude.hint}</span>
+      {!compact && <span className="text-[11px] text-muted">{t.claude.hint}</span>}
       {open && (
         <pre className="rounded-lg border border-line bg-code-bg p-3 font-mono text-[12px] leading-5 whitespace-pre-wrap">
           {prompt}

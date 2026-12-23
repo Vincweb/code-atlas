@@ -45,9 +45,12 @@ export const Priorities = ({ analysis, root }: { analysis: Analysis; root: strin
               {priorities.map(({ rule, gain }) => (
                 <tr key={rule.id} className="border-b border-line last:border-b-0">
                   <td className={CELL}>
-                    <span className="block font-semibold">
+                    <Link
+                      to={scopedPath(root, 'rules', rule.id)}
+                      className="block font-semibold hover:underline"
+                    >
                       {ruleTitle(rule, analysis.config.rules, t)}
-                    </span>
+                    </Link>
                     <span className="block font-mono text-[11px] text-muted">{rule.id}</span>
                   </td>
                   <td className={CELL}>
