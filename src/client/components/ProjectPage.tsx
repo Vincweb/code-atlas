@@ -88,7 +88,7 @@ export const ProjectPage = ({ root, tab, pkg }: Props) => {
           />
         </div>
         {drawer && (
-          <div className="fixed inset-0 z-40 flex lg:hidden">
+          <div data-overlay className="fixed inset-0 z-40 flex lg:hidden">
             <Sidebar {...menu} collapsed={false} />
             <button
               type="button"

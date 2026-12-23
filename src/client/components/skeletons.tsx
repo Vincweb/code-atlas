@@ -130,6 +130,28 @@ const RulesSkeleton = () => (
   </div>
 )
 
+/** The Rules page: a list of lines on the left, one rule's detail on the right. */
+const RuleListSkeleton = () => (
+  <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+    <div className="flex flex-col gap-3 lg:w-80 lg:shrink-0">
+      <Bone className="h-7 w-64 rounded-full" />
+      {[0, 1, 2, 3, 4, 5].map((row) => (
+        <span key={row} className="flex items-center gap-2.5 px-2.5">
+          <Bone className="size-2 rounded-full" />
+          <Bone className={cx('h-4', WIDTHS[row % WIDTHS.length])} />
+          <Bone className="ml-auto h-4 w-7" />
+        </span>
+      ))}
+    </div>
+    <div className="hidden min-w-0 flex-1 flex-col gap-4 lg:flex">
+      <Bone className="h-6 w-2/5" />
+      <Bone className="h-3 w-3/5" />
+      <Bone className="h-24 rounded-xl" />
+      <Bone className="h-72 rounded-xl" />
+    </div>
+  </div>
+)
+
 const MetricsSkeleton = () => (
   <Card className="flex flex-col gap-3">
     <Bone className="h-3.5 w-24" />
@@ -165,8 +187,9 @@ export const TabSkeleton = ({ tab }: { tab: Tab }) => {
     case 'graph':
     case 'database':
       return <GraphSkeleton />
-    case 'docs':
     case 'rules':
+      return <RuleListSkeleton />
+    case 'docs':
     case 'audits':
     case 'security':
       return <RulesSkeleton />

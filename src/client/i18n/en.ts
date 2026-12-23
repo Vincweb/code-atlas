@@ -1,6 +1,7 @@
 import type { EdgeClass } from '../../shared/types'
 import { landingEn } from './landing.en'
 import { learnEn } from './learn.en'
+import { rulesEn } from './rules.en'
 import { configHelpEn } from './configHelp.en'
 import { auditsEn } from './audits.en'
 import { securityEn } from './security.en'
@@ -125,64 +126,7 @@ export const en = {
 
   packages: packagesEn,
 
-  rules: {
-    summary: (total: number) => `${total} rules`,
-    failingCount: (n: number) => `${n} failing`,
-    passingCount: (n: number) => `${n} passing`,
-    pendingCount: (n: number) => `${n} not run`,
-    filters: { all: 'All', fail: 'Failing', pass: 'Passing', pending: 'Not run' },
-    allFamilies: 'All families',
-    search: 'Find a rule…',
-    intro:
-      'Every rule starts at 100 and loses points with each violation, faster when it is severe. Expand a rule to see what it checks and every case.',
-    noMatch: 'No rule matches these filters.',
-    files: (n: number) => `${n} ${n === 1 ? 'file' : 'files'}`,
-    showAllFiles: (n: number) => `Show all ${n} files`,
-    showLess: 'Show less',
-    never: 'never run',
-    lastRun: (when: string) => `ran ${when}`,
-    seeAudits: 'AI audits',
-    fixTitle: 'Fix with Claude',
-    fixText: 'Claude gets the rule, how to fix it and the list of cases, then fixes the code.',
-    fixPrompt: (p: {
-      root: string
-      id: string
-      title: string
-      what: string
-      fix: string
-      describe: string
-      count: number
-      list: string
-    }) =>
-      [
-        `In the project ${p.root}, fix the violations of the code-atlas rule ${p.id} — ${p.title}.`,
-        `What it reports: ${p.what}`,
-        `How to fix it: ${p.fix}`,
-        `For context (layers, edges, rules), run: ${p.describe}`,
-        '',
-        `Violations (${p.count}):`,
-        p.list,
-        '',
-        'Fix the code, not code-atlas.json. Keep the behaviour identical and check with the project’s lint and tests. Then run the command again to confirm the violations are gone, and sum up your changes.',
-      ].join('\n'),
-    queued: 'Waiting for the run before it…',
-    cancelled: 'Cancelled.',
-    running: 'Running…',
-    cancel: 'Cancel',
-    stale: 'stale',
-    staleHint: (commit: string | null, when: string) =>
-      `Ran ${when}${commit ? `, on commit ${commit}` : ''}. The code has moved since: run it again to bring it up to date.`,
-    gone: 'no longer exists',
-    goneHint:
-      'This file is not in the project any more: run the rule again to bring the finding up to date.',
-    goneCount: (findings: number, files: number) =>
-      `${findings} of them on ${files === 1 ? 'a file that no longer exists' : `${files} files that no longer exist`}`,
-    violations: (n: number) => `${n} ${n === 1 ? 'violation' : 'violations'}`,
-    run: 'Run',
-    showing: (shown: number, total: number) => `Showing ${shown} of ${total}`,
-    runAllCommands: 'Run all commands',
-    cancelAll: (left: number) => `Cancel the run (${left} left)`,
-  },
+  rules: rulesEn,
 
   metrics: {
     intro:

@@ -1,6 +1,8 @@
-import type { RuleResult } from '../../../shared/types'
+import type { FamilyScore, RuleResult, Violation } from '../../../shared/types'
 
-export type StatusFilter = 'all' | 'fail' | 'pass' | 'pending'
+export type StatusFilter = 'fail' | 'pass' | 'pending' | 'all'
+
+export const FILTERS: StatusFilter[] = ['fail', 'pass', 'pending', 'all']
 
 const ORDER: Record<RuleResult['status'], number> = { fail: 0, error: 1, 'not-run': 2, pass: 3 }
 
@@ -14,4 +16,62 @@ export const matchesStatus = (rule: RuleResult, filter: StatusFilter) => {
   if (filter === 'fail') return rule.status === 'fail' || rule.status === 'error'
   if (filter === 'pass') return rule.status === 'pass'
   return rule.status === 'not-run'
+}
+
+/** The filter the list opens on: what fails, when something does. */
+export const startFilter = (rules: RuleResult[]): StatusFilter =>
+  rules.some((rule) => matchesStatus(rule, 'fail')) ? 'fail' : 'all'
+
+/** The filter that shows the rule a link names: the chosen one when it holds it, else all. */
+export const filterShowing = (rule: RuleResult | undefined, chosen: StatusFilter): StatusFilter =>
+  rule && !matchesStatus(rule, chosen) ? 'all' : chosen
+
+export type RuleGroup = { family: FamilyScore; rules: RuleResult[] }
+
+/** The rules under their family, in the families' order, worst first; an empty family is left out. */
+export const groupRules = (families: FamilyScore[], rules: RuleResult[]): RuleGroup[] =>
+  families
+    .map((family) => ({
+      family,
+      rules: sortRules(rules.filter((rule) => rule.family === family.family)),
+    }))
+    .filter((group) => group.rules.length > 0)
+
+/**
+ * The cases in the order they are read: file by file, the file with most cases first, each
+ * file's cases as the rule reported them.
+ */
+export const casesOf = (violations: Violation[]): Violation[] => {
+  const byFile = new Map<string, Violation[]>()
+  for (const violation of violations) {
+    const key = violation.file ?? ''
+    byFile.set(key, [...(byFile.get(key) ?? []), violation])
+  }
+  return [...byFile.values()].sort((a, b) => b.length - a.length).flat()
+}
+
+export const fileCount = (violations: Violation[]) =>
+  new Set(violations.flatMap((violation) => (violation.file ? [violation.file] : []))).size
+
+/** The case a step leads to; it stops at both ends instead of wrapping around. */
+export const stepCase = (index: number, delta: number, total: number) =>
+  Math.max(0, Math.min(index + delta, total - 1))
+
+/** A file's folder and its name, to show the name first. */
+export const splitPath = (file: string) => {
+  const cut = file.lastIndexOf('/')
+  return { dir: cut === -1 ? '' : file.slice(0, cut), name: file.slice(cut + 1) }
+}
+
+/**
+ * How a rule's count compares with the baseline: the difference, `null` when the baseline does
+ * not hold the rule, `undefined` when there is nothing to compare (no baseline, or no result).
+ */
+export const sinceBaseline = (
+  rule: RuleResult,
+  baseline: { violations: Record<string, number> } | null,
+) => {
+  if (!baseline || (rule.status !== 'pass' && rule.status !== 'fail')) return undefined
+  const before = baseline.violations[rule.id]
+  return before === undefined ? null : rule.count - before
 }

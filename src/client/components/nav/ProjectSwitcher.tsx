@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { projectPath } from '../../../shared/routes'
 import type { Analysis } from '../../../shared/types'
 import { useT } from '../../i18n'
@@ -10,6 +10,7 @@ import { tildePath } from '../../util/path'
 import { BAND_BOX, BAND_TEXT, bandOf } from '../../util/score'
 import { ChevronIcon } from '../icons'
 import { Link } from '../Link'
+import { useDismiss } from '../useDismiss'
 import { Mark } from '../welcome/Mark'
 
 const OTHERS = 5
@@ -44,27 +45,6 @@ const Other = ({ project, home }: { project: RecentProject; home: string | undef
       </span>
     </Link>
   )
-}
-
-/** Closes what is open on a click elsewhere or on Escape. */
-const useDismiss = (open: boolean, close: () => void) => {
-  const box = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const onDown = (event: MouseEvent) => {
-      if (event.target instanceof Node && !box.current?.contains(event.target)) close()
-    }
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close()
-    }
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open, close])
-  return box
 }
 
 type Props = { root: string; analysis: Analysis | undefined; collapsed: boolean }

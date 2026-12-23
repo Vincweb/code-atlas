@@ -5,8 +5,8 @@ import { useT } from '../../i18n'
 import { relativeTime } from '../../util/format'
 import { BAND_TEXT, bandOf } from '../../util/score'
 import { Link } from '../Link'
+import { fileCount } from '../rules/model'
 import { SeverityBadge, StaleBadge, StatusBadge } from '../badges'
-import { Violations } from '../Violations'
 import { ClaudeActions } from '../ClaudeActions'
 import { fixPrompt } from '../../util/claudePrompt'
 import { AuditProgress } from './AuditProgress'
@@ -67,10 +67,12 @@ const AuditFindings = ({
   analysis,
   result,
   title,
+  root,
 }: {
   analysis: Analysis
   result: RuleResult
   title: string
+  root: string
 }) => {
   const t = useT()
   const help = t.audits
@@ -83,7 +85,15 @@ const AuditFindings = ({
         </p>
       ) : (
         <>
-          <Violations rule={result} />
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-line bg-bg px-3 py-2.5">
+            <span>{t.rules.tally(result.count, fileCount(result.violations))}</span>
+            <Link
+              to={scopedPath(root, 'rules', result.id)}
+              className="font-medium text-accent hover:underline"
+            >
+              {help.results} →
+            </Link>
+          </p>
           <div className="flex flex-col gap-2 rounded-xl border border-line bg-bg p-3">
             <span className="font-semibold">{t.rules.fixTitle}</span>
             <ClaudeActions prompt={fixPrompt(analysis, result, title, t)} cwd={analysis.root} />
@@ -144,18 +154,12 @@ export const AuditCard = ({
         <Button onClick={() => setCommand((open) => !open)} aria-expanded={command}>
           {command ? help.hideCommand : help.showCommand}
         </Button>
-        {ran && (
-          <Link
-            to={scopedPath(root, 'rules', rule.id)}
-            className="ml-auto text-accent hover:underline"
-          >
-            {help.results} →
-          </Link>
-        )}
       </div>
 
       {hasOutput(state) && <AuditProgress state={state} onCancel={onCancel} />}
-      {ran && !running && <AuditFindings analysis={analysis} result={result} title={title} />}
+      {ran && !running && (
+        <AuditFindings analysis={analysis} result={result} title={title} root={root} />
+      )}
       {full && (
         <pre className="rounded-xl border border-line bg-code-bg p-4 font-mono text-[12px] leading-5 whitespace-pre-wrap">
           {preview.prompt}

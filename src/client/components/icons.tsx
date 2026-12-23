@@ -134,3 +134,11 @@ export const CheckIcon = ({ className }: { className?: string }) => (
     <path d="m5 12.5 4.5 4.5L19 7.5" />
   </Svg>
 )
+
+export const ExternalIcon = ({ className }: { className?: string }) => (
+  <Svg className={className}>
+    <path d="M14 5h5v5" />
+    <path d="M19 5 11 13" />
+    <path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4" />
+  </Svg>
+)

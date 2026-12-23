@@ -1,6 +1,7 @@
 import type { Strings } from './en'
 import { landingFr } from './landing.fr'
 import { learnFr } from './learn.fr'
+import { rulesFr } from './rules.fr'
 import { configHelpFr } from './configHelp.fr'
 import { auditsFr } from './audits.fr'
 import { securityFr } from './security.fr'
@@ -122,65 +123,7 @@ export const fr: Strings = {
 
   packages: packagesFr,
 
-  rules: {
-    summary: (total: number) => `${total} règles`,
-    failingCount: (n: number) => `${n} en échec`,
-    passingCount: (n: number) => `${n} OK`,
-    pendingCount: (n: number) => `${n} pas lancées`,
-    filters: { all: 'Toutes', fail: 'En échec', pass: 'OK', pending: 'Pas lancées' },
-    allFamilies: 'Toutes les familles',
-    search: 'Chercher une règle…',
-    intro:
-      'Chaque règle part de 100 et perd des points à chaque violation, plus vite si elle est sévère. Dépliez une règle pour voir ce qu’elle vérifie et chaque cas.',
-    noMatch: 'Aucune règle ne correspond à ces filtres.',
-    files: (n: number) => `${n} ${n === 1 ? 'fichier' : 'fichiers'}`,
-    showAllFiles: (n: number) => `Voir les ${n} fichiers`,
-    showLess: 'Réduire',
-    never: 'jamais lancée',
-    lastRun: (when: string) => `lancée ${when}`,
-    seeAudits: 'Audits IA',
-    fixTitle: 'Corriger avec Claude',
-    fixText:
-      'Claude reçoit la règle, la façon de corriger et la liste des cas, puis corrige le code.',
-    fixPrompt: (p: {
-      root: string
-      id: string
-      title: string
-      what: string
-      fix: string
-      describe: string
-      count: number
-      list: string
-    }) =>
-      [
-        `Dans le projet ${p.root}, corrige les violations de la règle code-atlas ${p.id} — ${p.title}.`,
-        `Ce qu’elle signale : ${p.what}`,
-        `Comment corriger : ${p.fix}`,
-        `Pour le contexte (couches, arêtes, règles), lance : ${p.describe}`,
-        '',
-        `Violations (${p.count}) :`,
-        p.list,
-        '',
-        'Corrige le code, pas code-atlas.json. Garde le comportement identique et vérifie avec le lint et les tests du projet. Relance ensuite la commande pour confirmer que les violations ont disparu, puis résume tes changements.',
-      ].join('\n'),
-    queued: 'En attente du run précédent…',
-    cancelled: 'Annulé.',
-    running: 'En cours…',
-    cancel: 'Annuler',
-    stale: 'périmé',
-    staleHint: (commit: string | null, when: string) =>
-      `Lancée ${when}${commit ? `, sur le commit ${commit}` : ''}. Le code a changé depuis : relancez-la pour la mettre à jour.`,
-    gone: 'n’existe plus',
-    goneHint:
-      'Ce fichier n’est plus dans le projet : relancez la règle pour mettre le constat à jour.',
-    goneCount: (findings: number, files: number) =>
-      `dont ${findings} sur ${files === 1 ? 'un fichier qui n’existe plus' : `${files} fichiers qui n’existent plus`}`,
-    violations: (n: number) => `${n} ${n === 1 ? 'violation' : 'violations'}`,
-    run: 'Lancer',
-    showing: (shown: number, total: number) => `${shown} affichées sur ${total}`,
-    runAllCommands: 'Lancer toutes les commandes',
-    cancelAll: (left: number) => `Annuler l’exécution (${left} restant${left > 1 ? 's' : ''})`,
-  },
+  rules: rulesFr,
 
   metrics: {
     intro:

@@ -36,6 +36,23 @@ URL (`/project?root=<path>&tab=<tab>`), never in the server's memory.
 - **The default rule on `any` has a name.** A pattern rule is titled by its expression, which
   reads as noise in a list; the one pattern code-atlas ships is recognised and named.
 
+- **A rule is read beside the list, and its code beside its cases.** The Rules page was a stack of
+  cards to unfold, and a file opened in a window over the page: reading the next case meant closing
+  it, finding the case, opening again. Now the list stays on the left, the rule the URL names shows
+  on the right, and its cases sit next to the code of the one being read, where J and K step to the
+  next and the previous. A narrow window shows the list or the rule, not both.
+- **The page links to the editor, it does not start it.** « Open in VS Code » is a link in the
+  scheme the editor registered (`vscode://file/…:line`); which editor is a choice kept in the
+  browser. The server spawns nothing and gains no route, and the browser asks before it follows
+  the link.
+- **A file opened from another page docks on the right**, without a backdrop: the page stays
+  readable and usable beside it.
+- **An audit's findings have one presentation**, the Rules page's. The AI audits page keeps what
+  is its own (the prompt, the cost, the run) and links to the findings.
+- **Code is coloured by a few lines of regular expressions**, not a parser: comments, strings,
+  keywords and numbers, which is what telling code from prose at a glance takes. A grammar would
+  be a dependency.
+
 ## TypeScript comes from the analyzed project
 
 The engine loads `typescript` with `createRequire(<root>/package.json)`, so it parses and resolves
