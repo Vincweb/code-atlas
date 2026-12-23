@@ -55,18 +55,39 @@ export const projectLabel = (dir: string) => {
   return path.basename(dir)
 }
 
+/** A folder as the disk spells it: on a disk blind to case, `Projects` and `projects` are one. */
+const onDisk = (dir: string) => {
+  try {
+    return fs.realpathSync.native(dir)
+  } catch {
+    return dir
+  }
+}
+
+/** The usual folders of the home that exist, each once and under the name the disk gives it. */
+const usualFolders = (home: string, taken: Set<string>): Place[] => {
+  const found: Place[] = []
+  for (const name of PLACES) {
+    const dir = path.join(home, name)
+    if (!isDirectory(dir)) continue
+    const real = onDisk(dir)
+    if (taken.has(real)) continue
+    taken.add(real)
+    const spelled = path.basename(real)
+    const sameName = spelled.toLowerCase() === name.toLowerCase()
+    found.push({ kind: 'folder', name: sameName ? spelled : name, path: dir })
+  }
+  return found
+}
+
 export const places = (cwd: string): Place[] => {
   const home = os.homedir()
   const found: Place[] = [{ kind: 'home', name: '~', path: home }]
   const resolvedCwd = path.resolve(cwd)
   if (resolvedCwd !== home)
     found.push({ kind: 'cwd', name: path.basename(resolvedCwd), path: resolvedCwd })
-  for (const name of PLACES) {
-    const dir = path.join(home, name)
-    if (isDirectory(dir) && !found.some((place) => place.path === dir))
-      found.push({ kind: 'folder', name, path: dir })
-  }
-  return found
+  const taken = new Set(found.map((place) => onDisk(place.path)))
+  return [...found, ...usualFolders(home, taken)]
 }
 
 const folderEntry = (dir: string, name: string): FolderEntry => {

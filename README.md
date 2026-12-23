@@ -50,23 +50,28 @@ newer and no runtime dependencies: it uses the `typescript` package the analyzed
 has (TypeScript 7 ships no compiler API). Nothing leaves the machine, except what an AI rule sends
 to Claude when you run one.
 
-| Option              | Default                  | What it does                                      |
-| ------------------- | ------------------------ | ------------------------------------------------- |
-| `--root <dir>`      | the current folder       | the project to open                               |
-| `--config <file>`   | `<root>/code-atlas.json` | another config file                               |
-| `--state <dir>`     | `<root>/.code-atlas`     | where the baseline and the runs are kept          |
-| `--port <n>`        | `4800`                   | the page's port                                   |
-| `--host <host>`     | `127.0.0.1`              | the interface to listen on                        |
-| `--no-open`         |                          | do not open the browser                           |
-| `--check`           |                          | compare with the baseline, exit 1 on a regression |
-| `--update-baseline` |                          | record the current state as the baseline          |
-| `--skip-commands`   |                          | with the two above, leave the `command` rules out |
+| Option              | Default                  | What it does                                               |
+| ------------------- | ------------------------ | ---------------------------------------------------------- |
+| `--root <dir>`      | the current folder       | the project to open                                        |
+| `--config <file>`   | `<root>/code-atlas.json` | another config file                                        |
+| `--state <dir>`     | `<root>/.code-atlas`     | where the baseline and the runs are kept                   |
+| `--port <n>`        | `4800`                   | the page's port                                            |
+| `--host <host>`     | `127.0.0.1`              | the interface to listen on                                 |
+| `--no-open`         |                          | do not open the browser                                    |
+| `--check`           |                          | compare with the baseline, exit 1 on a regression          |
+| `--update-baseline` |                          | record the current state as the baseline                   |
+| `--skip-commands`   |                          | with the two above, leave out the rules that run a program |
 
 ## The page
 
 <div align="center">
-<img src="docs/media/graph.png" alt="The graph tab: features in five layer bands from Screens to Foundation, two red edges between cart and checkout, one red edge climbing from lib/api to the shared UI, and the panel listing the most coupled features and the red edges with the import behind each" width="960">
+<img src="docs/media/graph.png" alt="The graph page: features in five layer bands from Screens to Foundation, two red edges between cart and checkout, one red edge climbing from lib/api to the shared UI, and the panel listing the most coupled features and the red edges with the import behind each" width="960">
 </div>
+
+One page per question, in a sidebar: **Understand** (graph, docs, metrics, database) and **Fix**
+(rules, AI audits, security). The project picker above it switches project or package.
+<kbd>⌘K</kbd> searches the features, the files and the rules of the project, and checks it like the
+CI would, without writing anything.
 
 - **Overview** — the overall score and its curve over the last commits, a score per family
   (architecture, clean code, tooling, database, AI audits), the failing rules that weigh most, the
@@ -77,9 +82,10 @@ to Claude when you run one.
 - **Docs** — what each feature is for, in its own words: the `README.md`, `AGENTS.md` or
   `CLAUDE.md` of its folder, rendered, with the owner and status of its front matter. A feature
   without one shows where its doc was looked for, and hands Claude Code a prompt to write it.
-- **Rules** — every rule with its violations at `file:line`, what it means, why it matters and how
-  to fix it. Command and AI rules run from here, one after the other; they go on when you leave the
-  tab or close the page, and their output is there when you come back.
+- **Rules** — the rules on the left, failing first; on the right the one you opened: what it means,
+  why it matters, how to fix it, and its violations with the code of each, <kbd>J</kbd> and
+  <kbd>K</kbd> to go through them. Command and AI rules run from here, one after the other; they go
+  on when you leave or close the page, and their output is there when you come back.
 - **AI audits** — what an AI rule does and the prompt it sends, a gallery of ready-made audits, and
   the findings of each run.
 - **Security** — runs [Strix](https://github.com/usestrix/strix), an open-source AI pentester, on
@@ -93,24 +99,24 @@ to Claude when you run one.
 - **Config** — the effective config explained section by section, or a draft to start from.
 
 <div align="center">
-<img src="docs/media/rules.png" alt="The rules tab: the mutual-dependencies rule open on its two violations, with what it means, why it matters, how to fix it, and buttons to hand the fix to Claude Code" width="960">
+<img src="docs/media/rules.png" alt="The rules page: the list of rules by family on the left, the mutual-dependencies rule open on the right with what it means, why it matters, how to fix it, its two violations and the code of the first one, and buttons to hand the fix to Claude Code" width="960">
 </div>
 
 <br>
 
 <div align="center">
-<img src="docs/media/docs.png" alt="The docs tab: 2 of 14 features documented, the features listed by layer with their one-line definition, and the cart's README rendered — its description, owner and status from the front matter, a table of its entry points" width="960">
+<img src="docs/media/docs.png" alt="The docs page: 2 of 14 features documented, the features listed by layer with their one-line definition, and the cart's README rendered — its description, owner and status from the front matter, a table of its entry points" width="960">
 </div>
 
 <br>
 
 <div align="center">
-<img src="docs/media/metrics.png" alt="The metrics tab: files, lines, functions, average complexity, features and instability, the distribution of function complexity and file size, and the table of features" width="960">
+<img src="docs/media/metrics.png" alt="The metrics page: files, lines, functions, average complexity, features and instability, the distribution of function complexity and file size, and the table of features" width="960">
 </div>
 
 ## Config
 
-`code-atlas.json` at the project root. Without one, defaults apply and the Config tab drafts one
+`code-atlas.json` at the project root. Without one, defaults apply and the Configuration page drafts one
 from the graph — layers by dependency depth — to write into the project and correct.
 
 ```json
@@ -207,7 +213,7 @@ to the package's sources, so the graph shows which package uses which.
 
 - **A score per package.** Each violation counts against the package of its file, and each package
   is scored on its own violations, as if analyzed alone. The Overview lists the packages worst
-  first; the package picker scopes every tab — overview, graph, rules, metrics — to one of them.
+  first; the project picker scopes every page — overview, graph, rules, metrics — to one of them.
 - **A score for the repository** — each rule's score is the mean of its packages', weighted by their
   lines: ten packages with three violations each score like one package with three, not like one
   with thirty.
@@ -252,7 +258,7 @@ or in both directions, is not.
 ```
 
 The database family scores on the page but counts neither in the overall score nor in `--check`
-while the tab is in beta. The migrations view needs the Drizzle Kit v1 layout, one folder per
+while the page is in beta. The migrations view needs the Drizzle Kit v1 layout, one folder per
 migration with its `snapshot.json`.
 
 ## AI rules
@@ -266,7 +272,7 @@ commit can disagree.
 
 ## Security tests
 
-The Security tab runs [Strix](https://github.com/usestrix/strix) headless on a copy of the project:
+The Security page runs [Strix](https://github.com/usestrix/strix) headless on a copy of the project:
 what git tracks or would track, without ignored files, symbolic links or `node_modules`, since
 Strix mounts its target writable. Its agents run in Docker and use the model in `STRIX_LLM` with
 `LLM_API_KEY` (or `~/.strix/cli-config.json`) from the environment code-atlas was started in; the
@@ -279,7 +285,7 @@ curl -sSL https://strix.ai/install | bash   # Strix itself, and Docker running
 Pick a mode — quick, standard or deep — and a spending cap. The scan carries on when you leave the
 page and stops with code-atlas. Each finding comes with its severity, CVSS and CWE, its place in the
 code, its proof of concept and a button to hand the fix to Claude Code. Reports land in
-`.code-atlas/runs/strix_runs/`, under the folder you already ignore. The tab also checks whether a
+`.code-atlas/runs/strix_runs/`, under the folder you already ignore. The page also checks whether a
 CI job runs Strix — headless, scan mode, failing severity, secrets — whether its skills are
 installed for coding agents, and whether git ignores the reports. A scan counts in no score and
 never in `--check`: two runs on one commit find different things.

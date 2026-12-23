@@ -66,6 +66,12 @@ await cp(join(repo, 'examples/tidy-shop'), demo, { recursive: true })
 await mkdir(join(demo, 'node_modules'))
 await symlink(join(repo, 'node_modules/typescript'), join(demo, 'node_modules/typescript'))
 
+// The start page lists the home folder: the images show a made-up one, never this machine's.
+const home = join(work, 'home')
+for (const folder of ['Desktop', 'Documents', 'Projects/billing-api', 'Projects/design-system'])
+  await mkdir(join(home, folder), { recursive: true })
+await symlink(demo, join(home, 'Projects/tidy-shop'))
+
 const server = spawn(
   process.execPath,
   [
@@ -78,7 +84,7 @@ const server = spawn(
     `${port}`,
     '--no-open',
   ],
-  { stdio: 'ignore' },
+  { stdio: 'ignore', cwd: demo, env: { ...process.env, HOME: home, USERPROFILE: home } },
 )
 const browser = spawn(
   chrome,
