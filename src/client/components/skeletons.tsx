@@ -27,86 +27,51 @@ const Lines = ({ count, offset = 0 }: { count: number; offset?: number }) => (
 )
 
 const OverviewSkeleton = () => (
-  <div className="flex flex-col gap-8">
-    <Card className="flex flex-col gap-5 rounded-2xl p-5 sm:flex-row sm:items-center sm:gap-6">
-      <Bone className="size-32 shrink-0 rounded-full" />
-      <span className="flex flex-1 flex-col gap-3">
-        <Bone className="h-5 w-40 rounded-full" />
+  <div className="flex flex-col gap-4">
+    <Card className="flex flex-wrap items-center gap-6 rounded-2xl p-5">
+      <Bone className="size-28 shrink-0 rounded-full" />
+      <span className="flex min-w-0 flex-[1_1_300px] flex-col gap-3">
+        <Bone className="h-5 w-32 rounded-full" />
         <Bone className="h-6 w-3/5" />
-        <Lines count={2} />
-        <Bone className="h-3 w-48" />
+        <Bone className="h-3 w-2/5" />
+        <Bone className="h-6 w-56 rounded-full" />
       </span>
+      <Bone className="h-28 flex-[2_1_320px] rounded-xl" />
     </Card>
 
-    <section className="flex flex-col gap-3">
-      <Bone className="h-4 w-32" />
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">
-        {[0, 1, 2, 3].map((card) => (
-          <Card key={card} className="flex flex-col gap-4">
-            <span className="flex items-start gap-3">
-              <span className="flex flex-1 flex-col gap-2">
-                <Bone className="h-4 w-28" />
-                <Lines count={2} offset={card} />
-              </span>
-              <Bone className="size-12 rounded-xl" />
-            </span>
-            {[0, 1, 2, 3].map((row) => (
-              <span key={row} className="grid grid-cols-[1fr_5rem_2rem] items-center gap-2">
-                <Bone className={cx('h-3', WIDTHS[(row + card) % WIDTHS.length])} />
-                <Bone className="h-1.5 rounded-full" />
-                <Bone className="h-3" />
-              </span>
-            ))}
-          </Card>
-        ))}
-      </div>
-    </section>
-
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <section className="flex flex-col gap-3">
-        <Bone className="h-4 w-36" />
-        {[0, 1, 2].map((item) => (
-          <Card key={item} className="flex flex-col gap-4">
-            <span className="flex items-center gap-2">
-              <Bone className="h-5 w-14" />
-              <Bone className="h-4 w-1/3" />
-              <Bone className="ml-auto h-5 w-32 rounded-full" />
-            </span>
-            <span className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {[0, 1, 2].map((column) => (
-                <Lines key={column} count={3} offset={column + item} />
-              ))}
-            </span>
-          </Card>
-        ))}
-      </section>
-      <section className="flex flex-col gap-3">
-        <Bone className="h-4 w-32" />
-        <Card className="flex flex-col gap-4">
-          {[0, 1, 2, 3, 4].map((step) => (
-            <span key={step} className="flex gap-3">
-              <Bone className="size-6 shrink-0 rounded-full" />
-              <span className="flex flex-1 flex-col gap-2">
-                <Bone className="h-3.5 w-2/5" />
-                <Bone className={cx('h-3', WIDTHS[step % WIDTHS.length])} />
-              </span>
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-4">
+      {[0, 1, 2, 3].map((card) => (
+        <Card key={card} className="flex flex-col gap-4">
+          <span className="flex items-center justify-between gap-3">
+            <Bone className="h-4 w-28" />
+            <Bone className="h-8 w-10 rounded-lg" />
+          </span>
+          {[0, 1, 2, 3].map((row) => (
+            <span key={row} className="grid grid-cols-[1fr_4rem_1.75rem] items-center gap-2.5">
+              <Bone className={cx('h-3', WIDTHS[(row + card) % WIDTHS.length])} />
+              <Bone className="h-1.5 rounded-full" />
+              <Bone className="h-3" />
             </span>
           ))}
         </Card>
-      </section>
+      ))}
     </div>
 
-    <section className="flex flex-col gap-3">
-      <Bone className="h-4 w-40" />
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
-        {[0, 1, 2, 3, 4, 5, 6].map((tile) => (
-          <Card key={tile} className="flex flex-col gap-2 py-3">
-            <Bone className="h-6 w-16" />
-            <Bone className="h-3 w-4/5" />
-          </Card>
+    <div className="flex flex-wrap items-start gap-4">
+      <Card className="flex flex-[3_1_560px] flex-col gap-4">
+        {[0, 1, 2, 3].map((row) => (
+          <span key={row} className="flex items-center gap-4">
+            <Bone className={cx('h-4', WIDTHS[row % WIDTHS.length], 'max-w-xs')} />
+            <Bone className="ml-auto h-5 w-16" />
+            <Bone className="h-4 w-20" />
+          </span>
         ))}
-      </div>
-    </section>
+      </Card>
+      <Card className="flex flex-[1_1_300px] flex-col gap-3">
+        <Bone className="h-4 w-32" />
+        <Lines count={4} />
+      </Card>
+    </div>
   </div>
 )
 

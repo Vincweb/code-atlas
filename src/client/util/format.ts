@@ -31,3 +31,15 @@ export const shortAge = (iso: string, locale: string) => {
     Math.max(1, Math.round(seconds / size)),
   )
 }
+
+/** A date short enough for a sentence: "22 Dec", with its year when it is not this one. */
+export const shortDate = (iso: string, locale: string) => {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return iso
+  const sameYear = date.getFullYear() === new Date().getFullYear()
+  return date.toLocaleDateString(locale, {
+    day: 'numeric',
+    month: 'short',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  })
+}

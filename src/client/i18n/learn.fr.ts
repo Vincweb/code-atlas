@@ -13,18 +13,18 @@ export const learnFr: typeof learnEn = {
     bad: 'Le code demande de l’attention.',
     none: 'Aucune règle n’a encore de résultat.',
   },
-  strongest: (family: string, score: number) => `Point fort : ${family} (${score}).`,
-  weakest: (family: string, score: number) => `Point faible : ${family} (${score}).`,
   tally: (failing: number, total: number, pending: number) =>
     `${plural(failing, 'règle en échec', 'règles en échec')} sur ${total}${
       pending ? `, ${plural(pending, 'pas encore lancée', 'pas encore lancées')}` : ''
     }.`,
   sinceBaseline: (diff: number) =>
     diff === 0 ? 'Identique à la référence.' : `${moved(diff)} depuis la référence.`,
-  sinceBaselineOn: (diff: number, families: number) =>
-    `${
-      diff === 0 ? 'Identique à la référence' : `${moved(diff)} depuis la référence`
-    } sur ${families === 1 ? 'la seule famille' : `les ${families} familles`} qu’elle note.`,
+  baselineMove: (diff: number, date: string) =>
+    diff === 0
+      ? `Identique à la référence du ${date}`
+      : `${moved(diff)} depuis la référence du ${date}`,
+  baselineOn: (families: number) =>
+    `Mesuré sur ${families === 1 ? 'la seule famille' : `les ${families} familles`} que la référence note.`,
   notInBaseline: (families: string) => `Hors référence, donc hors comparaison : ${families}.`,
   onlyInBaseline: (families: string) =>
     `Notées dans la référence, sans résultat aujourd’hui : ${families}.`,
@@ -63,7 +63,11 @@ export const learnFr: typeof learnEn = {
       'L’historique commence ici : la page enregistre un point à chaque analyse, --check à chaque lancement, un par commit. La courbe apparaît au prochain commit.',
     label: (n: number, min: number, max: number) =>
       `Score global sur les ${plural(n, 'dernier commit enregistré', 'derniers commits enregistrés')}, de ${min} à ${max}`,
-    points: (n: number) => plural(n, 'commit', 'commits'),
+    title: 'Évolution',
+    recorded: (n: number) => plural(n, 'analyse enregistrée', 'analyses enregistrées'),
+    constant: (families: string) =>
+      `Trait plein : ${families}, les familles que chaque analyse a notées. Pointillé : le score que chacune a enregistré.`,
+    onScope: (score: number) => `${score} sur les familles que chaque analyse a notées`,
     point: (entry: { at: string; commit: string | null; dirty: boolean }, score: number) =>
       `${entry.at.slice(0, 10)} · ${entry.commit?.slice(0, 7) ?? 'sans commit'}${
         entry.dirty ? ' (modifications non commitées)' : ''
@@ -112,16 +116,22 @@ export const learnFr: typeof learnEn = {
   rerunCommands: (n: number) => `Relancer (${n} périmée${n > 1 ? 's' : ''})`,
   commandsRunning: 'En cours…',
 
-  prioritiesTitle: 'Par où commencer',
-  prioritiesText:
-    'Les règles en échec qui pèsent le plus sur le score, de la plus rentable à corriger à la moins rentable.',
+  prioritiesTitle: 'À traiter d’abord',
+  prioritiesText: 'Les règles en échec qui pèsent le plus sur le score.',
   noPriorities: 'Aucune règle en échec : rien d’urgent.',
-  gain: (points: number) => `jusqu’à +${points} sur sa famille`,
+  priorityHead: {
+    rule: 'Règle',
+    severity: 'Gravité',
+    cases: 'Cas',
+    gain: 'Gain sur sa famille',
+    action: 'Action',
+  },
+  gain: (points: number) =>
+    points < 1 ? 'moins de 1 point' : `+${plural(points, 'point', 'points')}`,
+  open: 'Ouvrir',
   what: 'Ce que ça veut dire',
   why: 'Pourquoi c’est important',
   fix: 'Comment corriger',
-  seeCases: (n: number) => (n === 1 ? 'Voir le cas' : `Voir les ${n} cas`),
-  seeGraph: 'Voir dans le graphe',
   kinds: {
     layers: {
       what: 'Un import qui va d’une couche basse vers une couche plus haute.',
@@ -210,8 +220,8 @@ export const learnFr: typeof learnEn = {
     },
   },
 
-  stepsTitle: 'Prochaines étapes',
-  stepsDone: (done: number, total: number) => `${done} sur ${total} faites`,
+  stepsTitle: 'Mise en place',
+  stepsDone: (done: number, total: number) => `${done} sur ${total}`,
   steps: {
     layers: {
       title: 'Décrire vos couches',
@@ -244,15 +254,13 @@ export const learnFr: typeof learnEn = {
     },
   },
 
-  figuresTitle: 'Le projet en chiffres',
-  figures: {
-    files: 'fichiers source analysés',
-    lines: 'lignes, commentaires compris',
-    imports: 'liens entre fichiers à l’exécution',
-    typeImports: 'imports de types, qui ne couplent rien une fois compilés',
-    features: 'features, d’après votre config',
-    functions: 'fonctions mesurées',
-    cycles: 'boucles d’imports entre fichiers',
+  stats: {
+    files: (n: number): string => (n === 1 ? 'fichier' : 'fichiers'),
+    lines: (n: number): string => (n === 1 ? 'ligne' : 'lignes'),
+    imports: (n: number): string => (n === 1 ? 'lien entre fichiers' : 'liens entre fichiers'),
+    features: (n: number): string => (n === 1 ? 'feature' : 'features'),
+    functions: (n: number): string => (n === 1 ? 'fonction mesurée' : 'fonctions mesurées'),
+    cycles: (n: number): string => (n === 1 ? 'boucle d’imports' : 'boucles d’imports'),
   },
 
   glossaryTitle: 'Lexique',

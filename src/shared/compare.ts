@@ -15,8 +15,20 @@ export type Comparison = {
 const scoredIn = (scores: FamilyScores) =>
   Object.keys(scores).filter((family) => typeof scores[family] === 'number')
 
-const meanOf = (scores: FamilyScores, families: string[]) =>
+/** The mean of some families' scores, as the overall score is the mean of all of them. */
+export const meanOn = (scores: FamilyScores, families: string[]) =>
   Math.round(families.reduce((sum, family) => sum + (scores[family] ?? 0), 0) / families.length)
+
+/**
+ * The families every one of these sets scored: the scope on which a series of analyses compares.
+ * The history holds analyses that did not score the same families, a `--check` without the
+ * commands next to a page that counted the audits, and their overall scores draw a jagged line
+ * the code never drew.
+ */
+export const commonFamilies = (series: FamilyScores[]): string[] => {
+  const [first, ...rest] = series.map(scoredIn)
+  return first ? first.filter((family) => rest.every((scored) => scored.includes(family))) : []
+}
 
 /**
  * The scores a comparison reads from a list of families. A family in beta stays out, as it stays
@@ -41,7 +53,7 @@ export const compareScores = (now: FamilyScores, before: FamilyScores): Comparis
   const common = current.filter((family) => earlier.includes(family))
   if (!common.length) return null
   return {
-    diff: meanOf(now, common) - meanOf(before, common),
+    diff: meanOn(now, common) - meanOn(before, common),
     common,
     added: current.filter((family) => !earlier.includes(family)),
     dropped: earlier.filter((family) => !current.includes(family)),

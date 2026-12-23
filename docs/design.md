@@ -24,6 +24,18 @@ URL (`/project?root=<path>&tab=<tab>`), never in the server's memory.
   anything; an entry saved by an earlier version shows what it has. The pitch keeps the place of
   the projects only on a first launch, and the folder explorer is always open beside them.
 
+- **The Overview answers in one screen**: the score and its move since the baseline, the families,
+  a table of the failing rules that weigh most with what fixing each brings, and what is left to
+  set up. What a rule means and how to fix it moved to the rule's own page, one click away: said
+  under every priority, it pushed the families below the fold.
+- **The history draws two lines when the analyses did not score the same families.** A `--check`
+  without the commands records two families, the page that counted the audits records four, and
+  their overall scores drew a drop the code never made. The solid line is the mean of the families
+  every analysis shown scored; the recorded scores stay beside it, dotted. With the same families
+  everywhere there is one line.
+- **The default rule on `any` has a name.** A pattern rule is titled by its expression, which
+  reads as noise in a list; the one pattern code-atlas ships is recognised and named.
+
 ## TypeScript comes from the analyzed project
 
 The engine loads `typescript` with `createRequire(<root>/package.json)`, so it parses and resolves

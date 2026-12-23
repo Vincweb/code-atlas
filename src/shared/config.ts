@@ -104,3 +104,9 @@ export type ResolvedConfig = Required<Omit<AtlasConfig, 'ai' | 'database'>> & {
 
 export const CONFIG_FILE = 'code-atlas.json'
 export const STATE_DIR = '.code-atlas'
+
+/**
+ * The pattern of the default rule on `any`: an annotation, a cast or a type argument. It has a
+ * name, where any other pattern is shown as the expression it is.
+ */
+export const ANY_PATTERN = String.raw`:\s*any\b|\bas\s+any\b|<\s*any\s*>`

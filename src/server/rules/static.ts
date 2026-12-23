@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { ANY_PATTERN } from '../../shared/config'
 import type { ResolvedConfig, RuleConfig, RuleKind, StaticRuleConfig } from '../../shared/config'
 import { docCandidates } from '../../shared/docs'
 import type { EdgeClass, EngineResult, RuleResult, Violation } from '../../shared/types'
@@ -34,7 +35,7 @@ export const defaultTitle = (rule: RuleConfig): string => {
     case 'max-params':
       return `Functions over ${rule.max} parameters`
     case 'pattern':
-      return `Pattern /${rule.pattern}/`
+      return rule.pattern === ANY_PATTERN ? 'The any type' : `Pattern /${rule.pattern}/`
     case 'command':
       return `\`${rule.run}\``
     case 'ai':

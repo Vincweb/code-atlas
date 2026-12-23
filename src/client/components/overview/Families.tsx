@@ -30,10 +30,10 @@ const RuleBar = ({ rule, title, root }: { rule: RuleResult; title: string; root:
     <li>
       <Link
         to={scopedPath(root, 'rules', rule.id)}
-        className="grid grid-cols-[minmax(0,1fr)_5rem_2rem] items-center gap-2 rounded px-1 py-0.5 hover:bg-hover"
+        className="-mx-1 grid grid-cols-[minmax(0,1fr)_4rem_1.75rem] items-center gap-2.5 rounded px-1 py-[3px] hover:bg-hover"
       >
-        <span className="flex min-w-0 items-baseline gap-1.5 text-[12px]">
-          <span className="truncate" title={title}>
+        <span className="flex min-w-0 items-baseline gap-1.5 leading-snug">
+          <span className="line-clamp-2 min-w-0 break-words" title={title}>
             {title}
           </span>
           {age && (
@@ -45,7 +45,7 @@ const RuleBar = ({ rule, title, root }: { rule: RuleResult; title: string; root:
         <span className="h-1.5 overflow-hidden rounded-full bg-line">
           <span className={cx('block h-full', BAR[band])} style={{ width: `${score ?? 0}%` }} />
         </span>
-        <span className={cx('text-right text-[12px] tabular-nums', BAND_TEXT[band])}>
+        <span className={cx('text-right font-semibold tabular-nums', BAND_TEXT[band])}>
           {score ?? '–'}
         </span>
       </Link>
@@ -135,7 +135,7 @@ const RuleList = ({
 const CardFooter = ({ diff, off, root }: { diff: number | null; off: boolean; root: string }) => {
   const t = useT()
   return (
-    <footer className="mt-auto flex items-center justify-between gap-3 text-[12px]">
+    <footer className="mt-auto flex items-center justify-between gap-3 pt-1 text-[12px]">
       <span className={diff === null ? 'text-muted' : diffText(diff)}>
         {diff !== null ? t.learn.sinceBaseline(diff) : off ? t.learn.offBaseline : ''}
       </span>
@@ -174,23 +174,21 @@ const FamilyCard = ({
 
   return (
     <article className="flex flex-col gap-3 rounded-xl border border-line bg-panel p-4">
-      <header className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <h3 className="flex items-center gap-2 text-[15px] font-semibold">
-            {t.families[family.family] ?? family.family}
-            {family.beta && (
-              <Badge className="border-accent/40 text-[10px] tracking-wide text-accent uppercase">
-                {t.database.beta}
-              </Badge>
-            )}
-          </h3>
-          <p className="text-[12px] leading-relaxed text-muted">
-            {t.learn.familyText[family.family] ?? ''}
-          </p>
-        </div>
+      <header className="flex items-center justify-between gap-3">
+        <h3
+          className="flex min-w-0 items-center gap-2 text-[14px] font-semibold"
+          title={t.learn.familyText[family.family]}
+        >
+          {t.families[family.family] ?? family.family}
+          {family.beta && (
+            <Badge className="border-accent/40 text-[10px] tracking-wide text-accent uppercase">
+              {t.database.beta}
+            </Badge>
+          )}
+        </h3>
         <span
           className={cx(
-            'flex size-12 shrink-0 items-center justify-center rounded-xl border text-[18px] font-semibold tabular-nums',
+            'flex h-8 min-w-10 shrink-0 items-center justify-center rounded-lg border px-1.5 text-[15px] font-bold tabular-nums',
             BAND_BOX[band],
             BAND_TEXT[band],
           )}
@@ -220,9 +218,8 @@ const baselineScore = (baseline: Baseline | null, family: string) =>
 export const Families = ({ analysis, root }: { analysis: Analysis; root: string }) => {
   const t = useT()
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-[16px] font-semibold tracking-tight">{t.learn.familiesTitle}</h2>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">
+    <section aria-label={t.learn.familiesTitle}>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-4">
         {analysis.scores.families.map((family) => (
           <FamilyCard
             key={family.family}

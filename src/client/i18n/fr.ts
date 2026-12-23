@@ -106,6 +106,7 @@ export const fr: Strings = {
     dependencyUpdates: 'Mises à jour des dépendances automatisées (Dependabot, Renovate)',
     outdated: 'Dépendances en retard d’une version majeure, ou dépréciées',
     pattern: (pattern: string) => `Motif /${pattern}/`,
+    any: 'Type any',
     aiArch: 'Revue d’architecture par Claude',
     aiClean: 'Revue de clean code par Claude',
   },
@@ -114,13 +115,6 @@ export const fr: Strings = {
 
   overview: {
     overall: 'Score global',
-    files: 'Fichiers',
-    lines: 'Lignes',
-    imports: 'Imports',
-    typeImports: 'Imports de types',
-    features: 'Features',
-    functions: 'Fonctions',
-    cycles: 'Cycles',
     warnings: (n: number) => `${n} ${n === 1 ? 'avertissement' : 'avertissements'}`,
     incomplete: (n: number) =>
       `⚠ ${n} ${n === 1 ? 'avertissement' : 'avertissements'} : l’analyse peut être incomplète`,

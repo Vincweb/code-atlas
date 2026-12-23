@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { ANY_PATTERN } from '../../shared/config'
 import type { LayerConfig, RuleConfig } from '../../shared/config'
 
 export const packageManager = (root: string) => {
@@ -83,7 +84,7 @@ export const defaultRules = (
       family: 'clean-code',
       severity: 'high',
       kind: 'pattern',
-      pattern: String.raw`:\s*any\b|\bas\s+any\b|<\s*any\s*>`,
+      pattern: ANY_PATTERN,
       files: '**/*.{ts,tsx}',
     },
     ...toolingRules(root),

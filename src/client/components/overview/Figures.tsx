@@ -1,33 +1,30 @@
 import type { Analysis } from '../../../shared/types'
 import { useT } from '../../i18n'
 
+/** The size of what was analysed, on one line: the figures read as context, not as results. */
 export const Figures = ({ analysis }: { analysis: Analysis }) => {
   const t = useT()
   const { stats } = analysis
-  const figures = t.learn.figures
-  const tiles: [string, number, string][] = [
-    [t.overview.files, stats.files, figures.files],
-    [t.overview.lines, stats.lines, figures.lines],
-    [t.overview.imports, stats.imports, figures.imports],
-    [t.overview.typeImports, stats.typeImports, figures.typeImports],
-    [t.overview.features, stats.features, figures.features],
-    [t.overview.functions, stats.functions, figures.functions],
-    [t.overview.cycles, analysis.graph.cycles.length, figures.cycles],
+  const nouns = t.learn.stats
+  const figures: [number, string][] = [
+    [stats.files, nouns.files(stats.files)],
+    [stats.lines, nouns.lines(stats.lines)],
+    [stats.imports, nouns.imports(stats.imports)],
+    [stats.features, nouns.features(stats.features)],
+    [stats.functions, nouns.functions(stats.functions)],
+    [analysis.graph.cycles.length, nouns.cycles(analysis.graph.cycles.length)],
   ]
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-[16px] font-semibold tracking-tight">{t.learn.figuresTitle}</h2>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
-        {tiles.map(([label, value, hint]) => (
-          <div key={label} className="rounded-xl border border-line bg-panel px-4 py-3">
-            <div className="text-[22px] font-semibold tabular-nums">
-              {value.toLocaleString(t.locale)}
-            </div>
-            <div className="text-[12px] leading-snug text-muted">{hint}</div>
-          </div>
-        ))}
-      </div>
-    </section>
+    <ul className="flex flex-wrap items-center gap-x-7 gap-y-2 rounded-xl border border-line bg-panel px-4 py-3">
+      {figures.map(([value, noun]) => (
+        <li key={noun} className="flex items-baseline gap-1.5">
+          <span className="text-[16px] font-bold tabular-nums">
+            {value.toLocaleString(t.locale)}
+          </span>
+          <span className="text-muted">{noun}</span>
+        </li>
+      ))}
+    </ul>
   )
 }
 

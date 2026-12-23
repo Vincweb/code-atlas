@@ -1,76 +1,82 @@
 import type { Analysis } from '../../../shared/types'
 import { useT } from '../../i18n'
-import { Link } from '../Link'
-import { SeverityBadge } from '../badges'
-import { ruleTitle } from '../../util/ruleTitle'
-import { prioritiesOf } from './model'
-import type { Priority } from './model'
 import { scopedPath } from '../../state/router'
+import { cx } from '../../util/cx'
+import { ruleTitle } from '../../util/ruleTitle'
+import { SeverityBadge } from '../badges'
+import { ChevronIcon } from '../icons'
+import { Link } from '../Link'
+import { prioritiesOf } from './model'
 
-const GRAPH_KINDS = new Set(['layers', 'mutual', 'siblings', 'no-cycle'])
+const HEAD = 'px-3.5 py-2 text-[11px] font-semibold tracking-wider text-muted uppercase'
+const CELL = 'px-3.5 py-2.5 align-middle'
 
-const Item = ({ priority, title, root }: { priority: Priority; title: string; root: string }) => {
-  const t = useT()
-  const { rule, gain } = priority
-  const lesson = t.learn.kinds[rule.kind]
-  return (
-    <li className="flex flex-col gap-3 rounded-xl border border-line bg-panel p-4">
-      <header className="flex flex-wrap items-center gap-2">
-        <SeverityBadge severity={rule.severity} />
-        <h3 className="min-w-0 flex-1 truncate font-semibold">{title}</h3>
-        <span className="text-[12px] text-muted">{t.families[rule.family] ?? rule.family}</span>
-        <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[12px] font-medium text-accent">
-          {t.learn.gain(gain)}
-        </span>
-      </header>
-      {lesson && (
-        <dl className="grid grid-cols-1 gap-3 text-[12px] leading-relaxed sm:grid-cols-3">
-          {(['what', 'why', 'fix'] as const).map((key) => (
-            <div key={key}>
-              <dt className="mb-0.5 font-semibold text-muted">{t.learn[key]}</dt>
-              <dd>{lesson[key]}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      <footer className="flex flex-wrap gap-4 text-[12px]">
-        <Link to={scopedPath(root, 'rules', rule.id)} className="text-accent hover:underline">
-          {t.learn.seeCases(rule.count)} →
-        </Link>
-        {GRAPH_KINDS.has(rule.kind) && (
-          <Link to={scopedPath(root, 'graph')} className="text-accent hover:underline">
-            {t.learn.seeGraph} →
-          </Link>
-        )}
-      </footer>
-    </li>
-  )
-}
-
+/**
+ * The failing rules that weigh most on the score, as a table: one line a rule, with what fixing
+ * it brings. What the rule means and how to fix it wait on its own page, one click away.
+ */
 export const Priorities = ({ analysis, root }: { analysis: Analysis; root: string }) => {
   const t = useT()
+  const head = t.learn.priorityHead
   const priorities = prioritiesOf(analysis.rules)
   return (
-    <section className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-[16px] font-semibold tracking-tight">{t.learn.prioritiesTitle}</h2>
-        <p className="text-muted">{t.learn.prioritiesText}</p>
+    <section className="flex min-w-0 flex-[3_1_560px] flex-col gap-2.5">
+      <div className="flex flex-wrap items-baseline gap-x-2.5">
+        <h2 className="text-[14px] font-semibold">{t.learn.prioritiesTitle}</h2>
+        <span className="text-muted">{t.learn.prioritiesText}</span>
       </div>
       {priorities.length === 0 ? (
         <p className="rounded-xl border border-good-line bg-good-bg px-4 py-3 text-good">
           {t.learn.noPriorities}
         </p>
       ) : (
-        <ol className="flex flex-col gap-3">
-          {priorities.map((priority) => (
-            <Item
-              key={priority.rule.id}
-              priority={priority}
-              title={ruleTitle(priority.rule, analysis.config.rules, t)}
-              root={root}
-            />
-          ))}
-        </ol>
+        <div className="overflow-x-auto rounded-xl border border-line bg-panel">
+          <table className="w-full min-w-[540px] text-left">
+            <thead>
+              <tr className="border-b border-line">
+                <th className={HEAD}>{head.rule}</th>
+                <th className={HEAD}>{head.severity}</th>
+                <th className={`${HEAD} text-right`}>{head.cases}</th>
+                <th className={HEAD}>{head.gain}</th>
+                <th className={`${HEAD} text-right`}>{head.action}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {priorities.map(({ rule, gain }) => (
+                <tr key={rule.id} className="border-b border-line last:border-b-0">
+                  <td className={CELL}>
+                    <span className="block font-semibold">
+                      {ruleTitle(rule, analysis.config.rules, t)}
+                    </span>
+                    <span className="block font-mono text-[11px] text-muted">{rule.id}</span>
+                  </td>
+                  <td className={CELL}>
+                    <SeverityBadge severity={rule.severity} />
+                  </td>
+                  <td className={`${CELL} text-right tabular-nums`}>{rule.count}</td>
+                  <td
+                    className={cx(
+                      CELL,
+                      'whitespace-nowrap',
+                      gain < 1 ? 'text-muted' : 'font-semibold text-good',
+                    )}
+                  >
+                    {t.learn.gain(gain)}
+                  </td>
+                  <td className={`${CELL} text-right`}>
+                    <Link
+                      to={scopedPath(root, 'rules', rule.id)}
+                      className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+                    >
+                      {t.learn.open}
+                      <ChevronIcon className="size-3" />
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   )

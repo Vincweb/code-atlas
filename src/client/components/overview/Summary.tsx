@@ -1,9 +1,9 @@
+import { useState } from 'react'
 import type { Analysis } from '../../../shared/types'
 import { cx } from '../../util/cx'
 import { useT } from '../../i18n'
 import { BAND_BOX, BAND_TEXT, bandOf } from '../../util/score'
 import type { Band } from '../../util/score'
-import { extremesOf } from './model'
 import { SinceBaseline } from './SinceBaseline'
 import { Trend } from './Trend'
 
@@ -21,7 +21,7 @@ const ScoreRing = ({ score }: { score: number | null }) => {
   const band = bandOf(score)
   const filled = ((score ?? 0) / 100) * CIRCUMFERENCE
   return (
-    <svg viewBox="0 0 128 128" className="size-32 shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 128 128" className="size-28 shrink-0" aria-hidden="true">
       <circle cx="64" cy="64" r={RADIUS} fill="none" strokeWidth="10" className="stroke-line" />
       <circle
         cx="64"
@@ -53,6 +53,40 @@ const SEVERITY_ROWS = [
   ['low', 12, 1],
 ] as const
 
+/** How a score is computed, for whoever asks: it stays folded so the page fits one screen. */
+const How = () => {
+  const t = useT()
+  return (
+    <div className="flex basis-full flex-col gap-3 rounded-xl border border-line bg-bg p-4 leading-relaxed">
+      {t.learn.how.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+      <table className="w-fit text-[12px]">
+        <thead>
+          <tr className="text-left text-muted">
+            {t.learn.tableHead.map((label) => (
+              <th key={label} className="pr-6 pb-1 font-medium">
+                {label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {SEVERITY_ROWS.map(([severity, half, weight]) => (
+            <tr key={severity}>
+              <td className="pr-6 font-medium">{t.severity[severity]}</td>
+              <td className="pr-6 tabular-nums">{t.learn.problems(half)}</td>
+              <td className="tabular-nums">×{weight}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-muted">{t.learn.scale}</p>
+    </div>
+  )
+}
+
+/** The page's answer in one card: the score, what it means, how it moved, where it comes from. */
 export const Summary = ({
   analysis,
   packages,
@@ -65,69 +99,51 @@ export const Summary = ({
   scope?: string | undefined
 }) => {
   const t = useT()
+  const [how, setHow] = useState(false)
   const { scores, baseline, rules } = analysis
   const band = bandOf(scores.overall)
-  const extremes = extremesOf(scores.families)
   const failing = rules.filter((rule) => rule.status === 'fail').length
   const pending = rules.filter((rule) => rule.status === 'not-run').length
-  const familyName = (family: string) => t.families[family] ?? family
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-line bg-panel p-5 sm:flex-row sm:items-start sm:gap-6">
-      <ScoreRing score={scores.overall} />
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <span
-          className={cx(
-            'w-fit rounded-full border px-2.5 py-0.5 text-[12px] font-medium',
-            BAND_BOX[band],
-            BAND_TEXT[band],
-          )}
-        >
-          {scope ? t.packages.score(scope) : t.overview.overall} · {t.learn.bands[band]}
-        </span>
-        <h2 className="text-[20px] font-semibold tracking-tight">{t.learn.verdict[band]}</h2>
-        <p className="text-[14px] leading-relaxed text-muted">
-          {extremes && (
-            <>
-              {t.learn.strongest(familyName(extremes.best.family), extremes.best.score)}{' '}
-              {t.learn.weakest(familyName(extremes.worst.family), extremes.worst.score)}{' '}
-            </>
-          )}
-          {t.learn.tally(failing, rules.length, pending)}
-          <SinceBaseline scores={scores} baseline={baseline} />
-          {packages !== undefined && <> {t.packages.weighted(packages)}</>}
-        </p>
-        <details className="group mt-1">
-          <summary className="w-fit cursor-pointer text-accent hover:underline">
-            {t.learn.howTitle}
-          </summary>
-          <div className="mt-3 flex flex-col gap-3 rounded-xl border border-line bg-bg p-4 leading-relaxed">
-            {t.learn.how.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-            <table className="w-fit text-[12px]">
-              <thead>
-                <tr className="text-left text-muted">
-                  {t.learn.tableHead.map((label) => (
-                    <th key={label} className="pr-6 pb-1 font-medium">
-                      {label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {SEVERITY_ROWS.map(([severity, half, weight]) => (
-                  <tr key={severity}>
-                    <td className="pr-6 font-medium">{t.severity[severity]}</td>
-                    <td className="pr-6 tabular-nums">{t.learn.problems(half)}</td>
-                    <td className="tabular-nums">×{weight}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="text-muted">{t.learn.scale}</p>
+    <section className="flex flex-wrap gap-6 rounded-2xl border border-line bg-panel px-5 py-5">
+      <div className="flex min-w-0 flex-[3_1_460px] flex-wrap items-center gap-6">
+        <ScoreRing score={scores.overall} />
+        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={cx(
+                'rounded-full border px-2 text-[12px] leading-5 font-medium',
+                BAND_BOX[band],
+                BAND_TEXT[band],
+              )}
+            >
+              {t.learn.bands[band]}
+            </span>
+            <span className="text-muted">
+              {scope ? t.packages.score(scope) : t.overview.overall}
+            </span>
           </div>
-        </details>
+          <h2 className="text-[20px] leading-[1.3] font-bold text-pretty">
+            {t.learn.verdict[band]}
+          </h2>
+          <p className="text-muted">
+            {t.learn.tally(failing, rules.length, pending)}
+            {packages !== undefined && <> {t.packages.weighted(packages)}</>}
+          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-2">
+            <SinceBaseline scores={scores} baseline={baseline} />
+            <button
+              type="button"
+              aria-expanded={how}
+              onClick={() => setHow(!how)}
+              className="font-medium text-accent hover:underline"
+            >
+              {t.learn.howTitle}
+            </button>
+            {how && <How />}
+          </div>
+        </div>
       </div>
       <Trend
         history={analysis.history}

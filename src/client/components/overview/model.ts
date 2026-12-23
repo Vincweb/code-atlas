@@ -1,5 +1,7 @@
 import type { Severity } from '../../../shared/config'
-import type { Analysis, FamilyScore, RuleResult } from '../../../shared/types'
+import { commonFamilies, meanOn } from '../../../shared/compare'
+import type { FamilyScores } from '../../../shared/compare'
+import type { Analysis, HistoryEntry, RuleResult } from '../../../shared/types'
 
 const WEIGHT: Record<Severity, number> = { critical: 8, high: 4, medium: 2, low: 1 }
 
@@ -22,16 +24,40 @@ export const prioritiesOf = (rules: RuleResult[], limit = 4): Priority[] => {
     .slice(0, limit)
 }
 
-export const extremesOf = (families: FamilyScore[]) => {
-  const scored = families.filter(
-    (family): family is FamilyScore & { score: number } => family.score !== null,
+/** An entry's family scores without some families; a line written by hand may hold none. */
+export const without = (scores: FamilyScores | undefined, skipped: string[]): FamilyScores =>
+  Object.fromEntries(Object.entries(scores ?? {}).filter(([family]) => !skipped.includes(family)))
+
+export type TrendPoint = {
+  entry: HistoryEntry
+  /** The overall score the analysis recorded, on whatever families it scored. */
+  recorded: number
+  /** The mean of the families every analysis shown scored; null when it adds nothing. */
+  scoped: number | null
+}
+
+/**
+ * The history as two lines: the score each analysis recorded, and the same analyses on the
+ * families all of them scored. The second is drawn only where it differs: when an analysis scored
+ * a family another did not, the recorded scores rise and fall with what was counted, not with
+ * the code.
+ */
+export const trendOf = (history: HistoryEntry[], beta: string[]) => {
+  const scored = history.filter(
+    (entry): entry is HistoryEntry & { overall: number } => entry.overall !== null,
   )
-  if (scored.length < 2) return null
-  const sorted = [...scored].sort((a, b) => b.score - a.score)
-  const best = sorted[0]
-  const worst = sorted[sorted.length - 1]
-  if (!best || !worst || best.score === worst.score) return null
-  return { best, worst }
+  const sets = scored.map((entry) => without(entry.families, beta))
+  const common = commonFamilies(sets)
+  const uneven =
+    common.length > 0 &&
+    sets.some((set) => Object.values(set).filter((score) => score !== null).length > common.length)
+  const scope = uneven ? common : []
+  const points: TrendPoint[] = scored.map((entry, index) => ({
+    entry,
+    recorded: entry.overall,
+    scoped: uneven ? meanOn(sets[index] ?? {}, common) : null,
+  }))
+  return { scope, points }
 }
 
 export type StaleKind = 'command' | 'ai' | 'outdated'
