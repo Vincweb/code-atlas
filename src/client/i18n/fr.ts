@@ -28,6 +28,14 @@ export const fr: Strings = {
     none: 'aucune',
   },
 
+  footer: {
+    label: 'À propos de code-atlas',
+    docs: 'Documentation',
+    news: 'Nouveautés',
+    issue: 'Signaler un problème',
+    license: 'Licence MIT',
+  },
+
   welcome: {
     hasConfig: 'configuré',
     localOnly:

@@ -4,8 +4,10 @@ import type { Analysis } from '../../../shared/types'
 import { useT } from '../../i18n'
 import { scopedPath } from '../../state/router'
 import { cx } from '../../util/cx'
+import { LINKS } from '../../util/links'
 import { BAND_BOX, BAND_TEXT, bandOf } from '../../util/score'
 import type { Band } from '../../util/score'
+import { useVersion } from '../Footer'
 import { PanelIcon } from '../icons'
 import { Link } from '../Link'
 import { LangSwitch, ThemeSwitch } from '../Prefs'
@@ -117,6 +119,7 @@ type Props = Shared & {
  */
 export const Sidebar = ({ tab, project, onToggle, ...shared }: Props) => {
   const t = useT()
+  const version = useVersion()
   const { collapsed } = shared
   const item = (id: Tab) => <Item key={id} tab={id} active={id === tab} shared={shared} />
   const stack = cx('flex flex-col', collapsed ? 'items-center gap-1' : 'gap-0.5')
@@ -168,6 +171,20 @@ export const Sidebar = ({ tab, project, onToggle, ...shared }: Props) => {
             <PanelIcon className="size-4" />
             {!collapsed && t.nav.collapse}
           </button>
+        )}
+        {version && (
+          <a
+            href={LINKS.releases}
+            target="_blank"
+            rel="noreferrer"
+            title={`code-atlas v${version} · ${t.footer.news}`}
+            className={cx(
+              'font-mono text-muted hover:text-text',
+              collapsed ? 'text-[10px]' : 'px-2 text-[11px]',
+            )}
+          >
+            {collapsed ? version : `code-atlas v${version}`}
+          </a>
         )}
       </div>
     </nav>
