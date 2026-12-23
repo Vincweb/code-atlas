@@ -198,9 +198,10 @@ default rule, `CC-DUP`, of kind `duplication`:
   its smallest size, is set in jscpd's own config (`.jscpd.json`). Tried with jscpd 4 and 5.
 - The page shows each block with its double: both files, the lines marked, one click from one
   to the other.
-- A baseline recorded before the rule does not hold it. `--check` then reports the blocks without
-  failing, and fails on new ones once `--update-baseline` has counted them: a project never turns
-  red for the duplication it already had.
+- A baseline recorded before the rule does not hold it, and neither does a project without a
+  baseline. `--check` then reports the blocks without failing, and fails on new ones once
+  `--update-baseline` has counted them: a project never turns red for the duplication it already
+  had.
 
 Without jscpd, the Rules page suggests it, with the commands to copy. It installs nothing.
 

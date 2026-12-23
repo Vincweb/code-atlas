@@ -46,10 +46,15 @@ export const makeBaseline = (
  * code-atlas — and is reported, not checked, until the baseline is recorded again: upgrading must
  * not fail a CI whose code did not change. A command rule may be missing because the baseline was
  * recorded with --skip-commands; a red lint stays red, so it still compares with zero. Duplicated
- * code is no such thing: it is there before the rule is, so it waits for a baseline like the rest.
+ * code is no such thing: it is there before the rule is, so it waits for a baseline like the rest,
+ * and where there is no baseline at all, none has counted it either. Every other rule then
+ * compares with zero, as it always did.
  */
-export const isNewToBaseline = (rule: RuleResult, baseline: Baseline | null) =>
-  baseline !== null && rule.kind !== 'command' && !(rule.id in baseline.violations)
+export const isNewToBaseline = (rule: RuleResult, baseline: Baseline | null) => {
+  if (rule.kind === 'command') return false
+  if (baseline === null) return rule.kind === 'duplication'
+  return !(rule.id in baseline.violations)
+}
 
 /** Every count above the baseline's: the whole repository's, then each package's it recorded. */
 export const regressionsOf = (

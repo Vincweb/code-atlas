@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import {
-  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -63,12 +62,11 @@ const side = (name: string, start: number, end: number) => ({ name, start, end }
  * given, as jscpd's JSON reporter does, into the folder `--output` names.
  */
 const installFake = (root: string, clones: object[] | null, exit = 0) => {
-  const bin = join(root, 'node_modules', '.bin', 'jscpd')
+  const bin = join(root, 'node_modules', 'jscpd', 'bin', 'jscpd')
   mkdirSync(dirname(bin), { recursive: true })
-  mkdirSync(join(root, 'node_modules', 'jscpd'), { recursive: true })
   writeFileSync(
     join(root, 'node_modules', 'jscpd', 'package.json'),
-    JSON.stringify({ name: 'jscpd', version: '9.9.9' }),
+    JSON.stringify({ name: 'jscpd', version: '9.9.9', bin: { jscpd: './bin/jscpd' } }),
   )
   const report = clones === null ? 'null' : JSON.stringify(JSON.stringify({ duplicates: clones }))
   writeFileSync(
@@ -86,7 +84,6 @@ const installFake = (root: string, clones: object[] | null, exit = 0) => {
       `process.exit(${exit})`,
     ].join('\n'),
   )
-  chmodSync(bin, 0o755)
 }
 
 const engineOf = (files: string[]): EngineResult => ({
@@ -216,6 +213,11 @@ test('a baseline that never counted the rule does not turn the check red', () =>
   assert.equal(counted.violations['CC-DUP'], 2)
   assert.deepEqual(regressionsOf(rules, counted, []), [{ id: 'CC-DUP', before: 2, after: 3 }])
   assert.deepEqual(regressionsOf([resultOf(2)], counted, []), [])
+  // No baseline at all has not counted it either; every other rule still compares with zero.
+  assert.equal(isNewToBaseline(rules[0] as RuleResult, null), true)
+  assert.deepEqual(regressionsOf(rules, null, []), [])
+  const lines: RuleResult = { ...resultOf(1), id: 'CC-LINES', kind: 'max-lines' }
+  assert.deepEqual(regressionsOf([lines], null, []), [{ id: 'CC-LINES', before: 0, after: 1 }])
 })
 
 test('running the rule asks the project’s jscpd and leaves nothing in the project', async () => {
@@ -262,7 +264,9 @@ test('running the rule asks the project’s jscpd and leaves nothing in the proj
   assert.deepEqual(result.violations[0]?.other, { file: 'src/lib/price.ts', line: 1, endLine: 11 })
   assert.equal(readRun(stateDir, RULE)?.count, 1)
 
-  const asked = JSON.parse(readFileSync(join(root, 'node_modules/.bin/asked.json'), 'utf8')) as {
+  const asked = JSON.parse(
+    readFileSync(join(root, 'node_modules/jscpd/bin/asked.json'), 'utf8'),
+  ) as {
     args: string[]
     cwd: string
   }
