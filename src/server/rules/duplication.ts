@@ -155,9 +155,8 @@ export const runDuplication = async (
     const ignored = ignoreList(config.exclude)
     if (ignored) args.push('--ignore', ignored)
     opts.onEvent({ type: 'progress', message: `jscpd ${paths.join(' ')}` })
-    const child = spawn(tool.bin, args, {
+    const child = spawn(process.execPath, [tool.script, ...args], {
       cwd: root,
-      shell: process.platform === 'win32',
       detached: process.platform !== 'win32',
       env: { ...process.env, FORCE_COLOR: '0', CI: '1' },
     })
