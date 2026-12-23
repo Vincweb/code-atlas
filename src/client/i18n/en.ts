@@ -32,6 +32,14 @@ export const en = {
     none: 'none',
   },
 
+  footer: {
+    label: 'About code-atlas',
+    docs: 'Documentation',
+    news: 'What’s new',
+    issue: 'Report a problem',
+    license: 'MIT licence',
+  },
+
   welcome: {
     hasConfig: 'configured',
     localOnly: 'Reads your code locally; writes only under .code-atlas/ when you run a rule.',

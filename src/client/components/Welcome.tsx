@@ -2,12 +2,13 @@ import { useCallback } from 'react'
 import { useT } from '../i18n'
 import { useProjects } from '../state/queries'
 import { useRecentProjects } from '../state/recent'
+import { Footer } from './Footer'
 import { SearchField, useSearchKey } from './palette/SearchField'
 import { Prefs } from './Prefs'
 import { FILTER_ID } from './welcome/Explorer'
 import { Hero } from './welcome/Hero'
 import { Mark } from './welcome/Mark'
-import { ClaudeCode, Features, Steps, Trust } from './welcome/Pitch'
+import { ClaudeCode, Features, Steps } from './welcome/Pitch'
 import { ProjectPicker } from './welcome/ProjectPicker'
 import { RecentProjects } from './welcome/RecentProjects'
 
@@ -69,11 +70,8 @@ export const Welcome = () => {
             <ClaudeCode />
           </div>
         </div>
-        <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 border-t border-line pt-4 text-muted">
-          <Trust />
-          <span>{t.welcome.localOnly}</span>
-        </footer>
       </main>
+      <Footer pitch width="max-w-[1180px]" className="bg-panel" />
     </div>
   )
 }

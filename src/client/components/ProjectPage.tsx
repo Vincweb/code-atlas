@@ -11,6 +11,7 @@ import { AuditsTab } from './audits/AuditsTab'
 import { ConfigTab } from './ConfigTab'
 import { DatabaseTab } from './database/DatabaseTab'
 import { DocsTab } from './docs/DocsTab'
+import { Footer } from './Footer'
 import { GraphTab } from './graph/GraphTab'
 import { MetricsTab } from './metrics/MetricsTab'
 import { Overview } from './Overview'
@@ -133,6 +134,7 @@ export const ProjectPage = ({ root, tab, pkg }: Props) => {
               />
             )}
           </main>
+          <Footer width="max-w-7xl" />
         </div>
       </div>
       {searching && scoped && (
