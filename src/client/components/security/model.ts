@@ -5,7 +5,9 @@ export const INSTALL_COMMAND = 'curl -sSL https://strix.ai/install | bash'
 
 export const SKILLS_COMMAND = 'npx skills add usestrix/strix'
 
-export const LLM_EXAMPLE = `export STRIX_LLM="anthropic/claude-sonnet-4-6"
+// No model is named: which ones Strix recommends changes with every release of theirs, and the
+// page links to their list instead.
+export const LLM_EXAMPLE = `export STRIX_LLM="<provider>/<model>"
 export LLM_API_KEY="…"`
 
 export const DEFAULT_BUDGET_USD = 5

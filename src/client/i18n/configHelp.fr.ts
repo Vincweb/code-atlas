@@ -125,6 +125,9 @@ export const configHelpFr: typeof configHelpEn = {
     text: 'Les réglages par défaut des règles IA : le modèle Claude et la langue des constats.',
     model: 'Modèle',
     language: 'Langue',
+    modelHelp:
+      'Le modèle est ce que Claude Code accepte : un alias (opus, sonnet, haiku, fable), qui suit le dernier modèle de sa gamme, ou un nom complet pour en fixer un.',
+    modelLink: 'Les modèles de Claude Code',
   },
   database: {
     title: 'Base de données (bêta)',

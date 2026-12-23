@@ -187,6 +187,12 @@ path in the condensed feature graph — to copy and correct.
 Claude Code login; the tool handles no key. The child's environment drops `CLAUDECODE` and
 `CLAUDE_*`, which mark a nested session.
 
+The config holds an alias (`sonnet`, `opus`…), never a version: Claude Code resolves it, so a new
+model needs no release of code-atlas. What an alias stood for on a given day is read from the
+stream's `init` event and kept with the result, since the alias alone cannot tell a reader which
+model wrote the findings. For the same reason the Security page names no model for Strix and links
+to Strix's own list: the example it once carried was two generations old within a year.
+
 No spending cap. The first versions passed `--max-budget-usd` and asked the user to confirm a
 number per audit; it is their own login and their own plan, and nobody tuned the knob — it only
 cut audits short. No cost is shown either: Claude's `total_cost_usd` is an estimate at API

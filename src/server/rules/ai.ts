@@ -28,6 +28,8 @@ export const FINDINGS_SCHEMA = {
 type Finding = { file: string; line: number; message: string }
 type Parsed = {
   progress?: string
+  /** The model Claude Code says it runs: what the alias of the config stood for, this time. */
+  model?: string
   result?: { ok: boolean; findings: Finding[]; error: string | null }
 }
 
@@ -100,7 +102,9 @@ export const parseStreamLine = (line: string, root: string): Parsed | null => {
   if (!event) return null
   if (event.type === 'result') return { result: resultOf(event, root) }
   if (event.type === 'system' && event.subtype === 'init')
-    return typeof event.model === 'string' ? { progress: `Model ${event.model}` } : null
+    return typeof event.model === 'string'
+      ? { progress: `Model ${event.model}`, model: event.model }
+      : null
   if (event.type !== 'assistant') return null
   const content = asRecord(event.message)?.content
   if (!Array.isArray(content)) return null
@@ -175,7 +179,10 @@ export const runAi = async (
   })
   let stderr = ''
   // Set by the stream as it is read: an object, so the narrowing of a local does not hide it.
-  const last: { result: NonNullable<Parsed['result']> | null } = { result: null }
+  const last: { result: NonNullable<Parsed['result']> | null; model: string | null } = {
+    result: null,
+    model: null,
+  }
   const end = await followProcess(child, {
     signal: opts.signal,
     onLine: (line, source) => {
@@ -183,18 +190,19 @@ export const runAi = async (
       else if (line.trim()) {
         const event = parseStreamLine(line, root)
         if (event?.progress) opts.onEvent({ type: 'progress', message: event.progress })
+        if (event?.model) last.model = event.model
         if (event?.result) last.result = event.result
       }
     },
   })
-  const { result } = last
+  const { result, model } = last
   if (end.failure || end.spawnError || !result)
-    return finishRun(rule, opts.commit, { error: failureOf(end, stderr) })
-  if (!result.ok) return finishRun(rule, opts.commit, { error: result.error })
+    return finishRun(rule, opts.commit, { error: failureOf(end, stderr), model })
+  if (!result.ok) return finishRun(rule, opts.commit, { error: result.error, model })
   const violations = result.findings.map((finding) => ({
     file: finding.file || null,
     line: finding.line >= 1 ? finding.line : null,
     message: finding.message,
   }))
-  return finishRun(rule, opts.commit, { violations })
+  return finishRun(rule, opts.commit, { violations, model })
 }

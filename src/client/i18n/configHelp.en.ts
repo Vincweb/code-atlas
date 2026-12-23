@@ -123,6 +123,9 @@ export const configHelpEn = {
     text: 'Defaults for the AI rules: the Claude model and the language of the findings.',
     model: 'Model',
     language: 'Language',
+    modelHelp:
+      'The model is whatever Claude Code takes: an alias (opus, sonnet, haiku, fable), which follows the latest model of its line, or a full name to pin one.',
+    modelLink: 'Claude Code’s models',
   },
   database: {
     title: 'Database (beta)',

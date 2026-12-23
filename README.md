@@ -271,13 +271,19 @@ no spending cap — it is your login and your plan. Results are kept per rule an
 the commit moves. They never gate `--check`: two runs on the same
 commit can disagree.
 
+The model is `ai.model` in the config, or a rule's own `model`: whatever Claude Code's `--model`
+takes. An alias — `opus`, `sonnet`, `haiku`, `fable` — follows the latest model of its line, so
+nothing has to be edited when a new one comes out; a full model name pins one. Each result keeps the
+model that answered, and the page shows it.
+
 ## Security tests
 
 The Security page runs [Strix](https://github.com/usestrix/strix) headless on a copy of the project:
 what git tracks or would track, without ignored files, symbolic links or `node_modules`, since
 Strix mounts its target writable. Its agents run in Docker and use the model in `STRIX_LLM` with
 `LLM_API_KEY` (or `~/.strix/cli-config.json`) from the environment code-atlas was started in; the
-code goes to that provider. Strix's telemetry is off unless `STRIX_TELEMETRY` says otherwise.
+code goes to that provider. Which models suit it is Strix's to say: see
+[its providers](https://docs.strix.ai/llm-providers/overview). Strix's telemetry is off unless `STRIX_TELEMETRY` says otherwise.
 
 ```sh
 curl -sSL https://strix.ai/install | bash   # Strix itself, and Docker running

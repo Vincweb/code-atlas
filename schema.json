@@ -475,7 +475,7 @@
               },
               "model": {
                 "type": "string",
-                "description": "Model alias or name."
+                "description": "The model of this rule, in place of ai.model: an alias (opus, sonnet, haiku, fable) or a full model name."
               }
             },
             "required": ["id", "family", "severity", "kind", "prompt"],
@@ -668,7 +668,7 @@
       "properties": {
         "model": {
           "type": "string",
-          "description": "Model alias (sonnet)."
+          "description": "What Claude Code's --model takes: an alias (opus, sonnet, haiku, fable), which follows the latest model of its line, or a full model name to pin one. Default: sonnet."
         },
         "language": {
           "type": "string",

@@ -137,6 +137,11 @@ export type RuleResult = {
   commit: string | null
   stale: boolean
   error: string | null
+  /**
+   * The model that answered an ai rule's last run, as Claude Code named it: the config holds an
+   * alias, and an alias moves on with each new model.
+   */
+  model?: string
 }
 
 export type FamilyScore = {

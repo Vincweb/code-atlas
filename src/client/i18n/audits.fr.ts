@@ -190,6 +190,7 @@ export const auditsFr: typeof auditsEn = {
   results: 'Voir les constats',
   lastRun: (when: string) => `Dernier passage ${when}`,
   neverRun: 'Jamais lancé',
+  answeredBy: ', répondu par',
   model: 'Modèle',
   settingsTitle: 'Réglages',
   settingsText:

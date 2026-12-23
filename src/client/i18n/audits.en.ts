@@ -186,6 +186,7 @@ export const auditsEn = {
   results: 'See the findings',
   lastRun: (when: string) => `Last run ${when}`,
   neverRun: 'Never run',
+  answeredBy: ', answered by',
   model: 'Model',
   settingsTitle: 'Settings',
   settingsText:
