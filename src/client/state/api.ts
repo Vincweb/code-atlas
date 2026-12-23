@@ -1,4 +1,5 @@
 import { API, rootQuery } from '../../shared/routes'
+import type { CheckVerdict } from '../../shared/report'
 import type { RunsPayload } from '../../shared/runs'
 import type {
   Analysis,
@@ -63,6 +64,8 @@ export const fetchBrowse = (path: string) =>
   read<BrowsePayload>(`${API.browse}?path=${encodeURIComponent(path)}`)
 
 export const fetchAnalysis = (root: string) => read<Analysis>(`${API.analysis}${rootQuery(root)}`)
+
+export const fetchCheck = (root: string) => read<CheckVerdict>(`${API.check}${rootQuery(root)}`)
 
 export const fetchDraft = (root: string) => read<DraftPayload>(`${API.draft}${rootQuery(root)}`)
 

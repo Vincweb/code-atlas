@@ -1,6 +1,7 @@
 import type { Strings } from './en'
 import { landingFr } from './landing.fr'
 import { learnFr } from './learn.fr'
+import { paletteFr } from './palette.fr'
 import { rulesFr } from './rules.fr'
 import { configHelpFr } from './configHelp.fr'
 import { auditsFr } from './audits.fr'
@@ -124,6 +125,7 @@ export const fr: Strings = {
   packages: packagesFr,
 
   rules: rulesFr,
+  palette: paletteFr,
 
   metrics: {
     intro:
@@ -230,10 +232,12 @@ export const fr: Strings = {
     unitLabel: 'Fichiers',
     sizeLabel: 'Lignes',
     instabilityHelp:
-      'Instabilité = Ce / (Ca + Ce) : 0 si tout en dépend, 1 si elle dépend de tout.',
+      'sortantes / (entrantes + sortantes) : 0 si tout en dépend, 1 si elle dépend de tout.',
     dependsOn: (n: number) => `Dépend de (${n})`,
     usedBy: (n: number) => `Utilisée par (${n})`,
-    problemImports: 'Imports derrière les arêtes rouges',
+    incoming: 'Entrantes',
+    outgoing: 'Sortantes',
+    failingHere: 'Règles en échec ici',
     clickHint: 'Survolez une feature pour voir ses liens ; cliquez pour le détail.',
     close: 'Fermer',
     mostCoupled: 'Features les plus couplées',

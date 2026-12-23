@@ -9,6 +9,7 @@ import {
   createConfig,
   fetchAnalysis,
   fetchBrowse,
+  fetchCheck,
   fetchClaudeStatus,
   fetchDoc,
   fetchDraft,
@@ -43,6 +44,16 @@ export const useAnalysis = (root: string) =>
     queryKey: analysisKey(root),
     queryFn: () => fetchAnalysis(root),
     staleTime: Infinity,
+  })
+
+/** A check asked for now: never an answer kept from an earlier one. */
+export const useCheck = (root: string) =>
+  useQuery({
+    queryKey: ['check', root],
+    queryFn: () => fetchCheck(root),
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
   })
 
 export const useInvalidateAnalysis = (root: string) => {

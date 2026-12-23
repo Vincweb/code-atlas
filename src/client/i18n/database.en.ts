@@ -63,7 +63,6 @@ export const databaseEn = {
     sizeLabel: 'Columns',
     edgeTitle: (from: string, to: string, weight: number) =>
       `${from} → ${to} · ${plural(weight, 'foreign key', 'foreign keys')}`,
-    problemImports: 'Foreign keys behind the red edges',
     minWeight: (n: number) => `Min. foreign keys: ${n}`,
     minWeightHelp: 'Hide the grey links with fewer foreign keys than this. Red and amber stay.',
     noRedEdges: 'No upward or mutual foreign key between features.',

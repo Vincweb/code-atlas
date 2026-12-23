@@ -64,7 +64,6 @@ export const databaseFr: typeof databaseEn = {
     sizeLabel: 'Colonnes',
     edgeTitle: (from: string, to: string, weight: number) =>
       `${from} → ${to} · ${plural(weight, 'clé étrangère', 'clés étrangères')}`,
-    problemImports: 'Clés étrangères derrière les arêtes rouges',
     minWeight: (n: number) => `Clés étrangères min. : ${n}`,
     minWeightHelp:
       'Masque les liens gris qui ont moins de clés étrangères que ce seuil. Rouge et orange restent.',

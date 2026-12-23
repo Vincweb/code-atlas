@@ -2,7 +2,7 @@ import type { ComponentType } from 'react'
 import type { Tab } from '../../shared/routes'
 import type { Analysis } from '../../shared/types'
 import { useT } from '../i18n'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAnalysis, useInvalidateAnalysis } from '../state/queries'
 import { rememberProject } from '../state/recent'
 import { setSidebarCollapsed, useSidebarCollapsed } from '../state/sidebar'
@@ -17,6 +17,8 @@ import { Overview } from './Overview'
 import { PackageBar } from './PackageBar'
 import { Sidebar } from './nav/Sidebar'
 import { TopBar } from './nav/TopBar'
+import { Palette } from './palette/Palette'
+import { useSearchKey } from './palette/SearchField'
 import { snapshotOf } from './welcome/snapshot'
 import { RulesTab } from './rules/RulesTab'
 import { useRunsWatcher } from '../state/runs'
@@ -52,6 +54,9 @@ export const ProjectPage = ({ root, tab, pkg }: Props) => {
   const TabView = TAB_VIEWS[tab]
   const collapsed = useSidebarCollapsed()
   const [drawer, setDrawer] = useState(false)
+  const [searching, setSearching] = useState(false)
+  const toggleSearch = useCallback(() => setSearching((open) => !open), [])
+  useSearchKey(toggleSearch)
   // A click on a page of the menu starts it at its top, before the page scrolls to what it shows.
   const arrive = () => {
     window.scrollTo(0, 0)
@@ -104,6 +109,7 @@ export const ProjectPage = ({ root, tab, pkg }: Props) => {
             analysis={analysis}
             busy={query.isFetching}
             onReanalyse={() => void reanalyse()}
+            onSearch={() => setSearching(true)}
             onMenu={() => setDrawer(true)}
           />
           <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 px-4 py-5 sm:px-6">
@@ -129,6 +135,14 @@ export const ProjectPage = ({ root, tab, pkg }: Props) => {
           </main>
         </div>
       </div>
+      {searching && scoped && (
+        <Palette
+          root={root}
+          analysis={scoped}
+          onReanalyse={() => void reanalyse()}
+          onClose={() => setSearching(false)}
+        />
+      )}
     </ViewerProvider>
   )
 }

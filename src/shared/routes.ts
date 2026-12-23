@@ -29,10 +29,37 @@ export const projectPath = (
     pkg ? `&pkg=${encodeURIComponent(pkg).replace(/%2F/g, '/')}` : ''
   }${rule ? `&rule=${encodeURIComponent(rule)}` : ''}`
 
+/** What the graph page shows, as its URL says it: the feature read, and what is filtered out. */
+export type GraphView = {
+  node: string | null
+  /** Only the edges a rule objects to. */
+  problems: boolean
+  /** The weight under which a plain edge is hidden; null leaves it to the graph. */
+  min: number | null
+}
+
+export const NO_GRAPH_VIEW: GraphView = { node: null, problems: false, min: null }
+
+/** The part of a graph link that says what to show: nothing for what the graph shows by itself. */
+export const graphQuery = ({ node, problems, min }: GraphView) =>
+  `${node ? `&node=${encodeURIComponent(node).replace(/%2F/g, '/')}` : ''}${
+    problems ? '&edges=problems' : ''
+  }${min === null ? '' : `&min=${min}`}`
+
+export const parseGraphView = (params: URLSearchParams): GraphView => {
+  const min = Number(params.get('min'))
+  return {
+    node: params.get('node') || null,
+    problems: params.get('edges') === 'problems',
+    min: params.has('min') && Number.isInteger(min) && min >= 1 ? min : null,
+  }
+}
+
 export const API = {
   projects: '/api/projects',
   browse: '/api/browse',
   analysis: '/api/analysis',
+  check: '/api/check',
   draft: '/api/draft',
   createConfig: '/api/config/create',
   file: '/api/file',

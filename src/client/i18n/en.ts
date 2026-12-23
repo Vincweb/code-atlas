@@ -1,6 +1,7 @@
 import type { EdgeClass } from '../../shared/types'
 import { landingEn } from './landing.en'
 import { learnEn } from './learn.en'
+import { paletteEn } from './palette.en'
 import { rulesEn } from './rules.en'
 import { configHelpEn } from './configHelp.en'
 import { auditsEn } from './audits.en'
@@ -127,6 +128,7 @@ export const en = {
   packages: packagesEn,
 
   rules: rulesEn,
+  palette: paletteEn,
 
   metrics: {
     intro:
@@ -232,10 +234,12 @@ export const en = {
     unitLabel: 'Files',
     sizeLabel: 'Lines',
     instabilityHelp:
-      'Instability = Ce / (Ca + Ce): 0 when everything depends on it, 1 when it depends on everything.',
+      'outgoing / (incoming + outgoing): 0 when everything depends on it, 1 when it depends on everything.',
     dependsOn: (n: number) => `Depends on (${n})`,
     usedBy: (n: number) => `Used by (${n})`,
-    problemImports: 'Imports behind the red edges',
+    incoming: 'Incoming',
+    outgoing: 'Outgoing',
+    failingHere: 'Failing rules here',
     clickHint: 'Hover a feature to see its links; click it for the details.',
     close: 'Close',
     mostCoupled: 'Most coupled features',

@@ -53,6 +53,23 @@ URL (`/project?root=<path>&tab=<tab>`), never in the server's memory.
   keywords and numbers, which is what telling code from prose at a glance takes. A grammar would
   be a dependency.
 
+- **The search shows, it does not run.** ⌘K (Ctrl K off a Mac) finds the features, the files,
+  the rules and the pages of the project in view. Choosing a result shows it: a feature in the
+  graph, a file in the panel, a rule on its page. Three results act, and none spends anything:
+  analyse again, check like the CI, open another project. A command, an AI audit or a scan is
+  reached from the search and still started on its own page, by a click. On the start page there
+  is no project to search, so the same key leads to the filter of the folders.
+- **Checking from the page writes nothing.** « Check like the CI » answers what
+  `--check --skip-commands` would: the regressions against the baseline, the rules the baseline
+  never counted. It records no point in the history and no baseline, so asking twice changes
+  nothing, and it says which commands it left out.
+- **What the graph shows is in its URL**: the feature selected (`node`), the edges kept
+  (`edges=problems`), the weight a plain edge needs (`min`), and only what differs from what the
+  graph shows by itself. A link made on older code still opens: a feature that is gone is no
+  selection, a threshold stays within the graph's weights. Selecting a feature is a step one can
+  go back from; a filter replaces the entry. The database's graph keeps its state in memory: it
+  shares its page with other views.
+
 ## TypeScript comes from the analyzed project
 
 The engine loads `typescript` with `createRequire(<root>/package.json)`, so it parses and resolves

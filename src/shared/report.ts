@@ -37,3 +37,13 @@ export type CheckReport = {
   newRules: NewRule[]
   baseline: { commit: string | null; branch: string | null; savedAt: string } | null
 }
+
+/** What the page shows of a check it asked for: the verdict, without the rules' cases. */
+export type CheckVerdict = Pick<
+  CheckReport,
+  'ok' | 'at' | 'commit' | 'dirty' | 'regressions' | 'newRules' | 'baseline'
+> & {
+  overall: number | null
+  /** The command rules it left out: the page runs none on its own. */
+  skipped: string[]
+}

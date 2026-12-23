@@ -1,7 +1,10 @@
+import { useCallback } from 'react'
 import { useT } from '../i18n'
 import { useProjects } from '../state/queries'
 import { useRecentProjects } from '../state/recent'
+import { SearchField, useSearchKey } from './palette/SearchField'
 import { Prefs } from './Prefs'
+import { FILTER_ID } from './welcome/Explorer'
 import { Hero } from './welcome/Hero'
 import { Mark } from './welcome/Mark'
 import { ClaudeCode, Features, Steps, Trust } from './welcome/Pitch'
@@ -19,6 +22,12 @@ export const Welcome = () => {
   const first = useRecentProjects().length === 0
   const openPicker = () =>
     document.getElementById('open')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  // There is no project to search yet: the search of this page is the folders' own filter.
+  const searchFolders = useCallback(() => {
+    document.getElementById('open')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById(FILTER_ID)?.focus({ preventScroll: true })
+  }, [])
+  useSearchKey(searchFolders)
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -30,7 +39,13 @@ export const Welcome = () => {
             v{data.version}
           </span>
         )}
-        <span className="ml-auto">
+        <span className="ml-auto flex items-center gap-3">
+          <SearchField
+            placeholder={t.palette.projectPlaceholder}
+            label={t.landing.openFolder}
+            onOpen={searchFolders}
+            className="bg-bg lg:w-[min(300px,30vw)]"
+          />
           <Prefs />
         </span>
       </header>

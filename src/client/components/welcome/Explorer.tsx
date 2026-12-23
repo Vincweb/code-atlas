@@ -100,6 +100,9 @@ const Row = ({
   )
 }
 
+/** The field that filters the folders: the start page's search leads to it. */
+export const FILTER_ID = 'explorer-filter'
+
 export const Explorer = ({ places, home }: { places: Place[]; home: string | undefined }) => {
   const t = useT()
   const [path, setPath] = useState('')
@@ -244,6 +247,7 @@ export const Explorer = ({ places, home }: { places: Place[]; home: string | und
         <label className="flex items-center gap-2 border-b border-line px-3 py-1.5">
           <SearchIcon className="size-4 text-muted" />
           <input
+            id={FILTER_ID}
             value={filter}
             onChange={(event) => {
               setFilter(event.target.value)
