@@ -161,6 +161,9 @@ from the graph — layers by dependency depth — to write into the project and 
   `db-mutual`, `db-siblings`) are computed on every analysis; `command` and `ai` rules run on a
   click or under `--check`. `outdated` asks npm or pnpm for the dependencies a major version
   behind, or deprecated, on a click only: a release upstream must not fail an unchanged CI.
+  `duplication` runs the [jscpd](https://github.com/kucherenko/jscpd) installed in your project
+  and reports each block of code written twice, both places side by side; see
+  [Duplicated code](#duplicated-code) below.
 
 - **workspaces** — the package folders of a monorepo; read from `pnpm-workspace.yaml` or the
   `workspaces` of `package.json` when left out, `[]` to analyze the root as one project.
@@ -171,6 +174,29 @@ A rule scores `100 × 0.5^(violations / halfLife)`, its weight set by its severi
 weighted mean of its rules, the overall score the mean of the families.
 [examples/tidy-shop](examples/tidy-shop) is a small fictitious project with a full config — the one
 in the screenshots.
+
+## Duplicated code
+
+Code Atlas does not look for duplicated code itself: [jscpd](https://github.com/kucherenko/jscpd)
+does it well, in more than 150 formats. A project that has jscpd in its dependencies gets one more
+default rule, `CC-DUP`, of kind `duplication`:
+
+```json
+{ "id": "CC-DUP", "family": "clean-code", "severity": "low", "kind": "duplication" }
+```
+
+- It runs the jscpd of your `node_modules`, never a downloaded one, over the folders `include`
+  covers, on a click in the Rules page and under `--check` (not with `--skip-commands`).
+- A block counts when both its places are files of the analysis: its TypeScript and JavaScript,
+  so a copy in a test, a stylesheet or a build script is left out. What counts as a block, such as
+  its smallest size, is set in jscpd's own config (`.jscpd.json`). Tried with jscpd 4 and 5.
+- The page shows each block with its double: both files, the lines marked, one click from one
+  to the other.
+- A baseline recorded before the rule does not hold it. `--check` then reports the blocks without
+  failing, and fails on new ones once `--update-baseline` has counted them: a project never turns
+  red for the duplication it already had.
+
+Without jscpd, the Rules page suggests it, with the commands to copy. It installs nothing.
 
 ## Monorepos
 

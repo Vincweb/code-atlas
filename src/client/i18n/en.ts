@@ -2,6 +2,7 @@ import type { EdgeClass } from '../../shared/types'
 import { landingEn } from './landing.en'
 import { learnEn } from './learn.en'
 import { paletteEn } from './palette.en'
+import { duplicationEn } from './duplication.en'
 import { rulesEn } from './rules.en'
 import { configHelpEn } from './configHelp.en'
 import { auditsEn } from './audits.en'
@@ -110,6 +111,7 @@ export const en = {
     maxParams: (max: number) => `Functions with more than ${max} parameters`,
     dependencyUpdates: 'Dependency updates automated (Dependabot, Renovate)',
     outdated: 'Dependencies a major version behind, or deprecated',
+    duplication: 'Duplicated code',
     pattern: (pattern: string) => `Pattern /${pattern}/`,
     any: 'The any type',
     aiArch: 'Architecture review by Claude',
@@ -129,6 +131,7 @@ export const en = {
 
   rules: rulesEn,
   palette: paletteEn,
+  duplication: duplicationEn,
 
   metrics: {
     intro:

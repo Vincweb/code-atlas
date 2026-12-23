@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { ANY_PATTERN } from '../../shared/config'
+import { ANY_PATTERN, RUN_KINDS } from '../../shared/config'
+import type { RunRuleConfig } from '../../shared/config'
 import type { ResolvedConfig, RuleConfig, RuleKind, StaticRuleConfig } from '../../shared/config'
 import { docCandidates } from '../../shared/docs'
 import type { EdgeClass, EngineResult, RuleResult, Violation } from '../../shared/types'
@@ -9,6 +10,8 @@ import { isSourceFile } from '../engine/project'
 import { ownersOf, settle } from './packages'
 import { updateBotViolations } from './updates'
 import type { Owners } from './packages'
+
+const isRunRule = (rule: RuleConfig): rule is RunRuleConfig => RUN_KINDS.includes(rule.kind)
 
 /** The titles that do not depend on a rule's settings. */
 const FIXED_TITLES: Partial<Record<RuleKind, string>> = {
@@ -19,6 +22,7 @@ const FIXED_TITLES: Partial<Record<RuleKind, string>> = {
   docs: 'Undocumented features',
   'dependency-updates': 'Automated dependency updates',
   outdated: 'Outdated dependencies',
+  duplication: 'Duplicated code',
   'db-layers': 'Database layering',
   'db-mutual': 'Mutual database dependencies',
   'db-siblings': 'Database sibling coupling',
@@ -232,7 +236,7 @@ export const evaluateStatic = (
 ): RuleResult[] => {
   const results: RuleResult[] = []
   for (const rule of project.config.rules) {
-    if (rule.kind === 'command' || rule.kind === 'ai' || rule.kind === 'outdated') continue
+    if (isRunRule(rule)) continue
     const violations = collect(project, rule, engine, owners).sort(compare)
     const result: RuleResult = {
       id: rule.id,

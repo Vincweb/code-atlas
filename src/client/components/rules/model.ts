@@ -53,6 +53,50 @@ export const casesOf = (violations: Violation[]): Violation[] => {
 export const fileCount = (violations: Violation[]) =>
   new Set(violations.flatMap((violation) => (violation.file ? [violation.file] : []))).size
 
+/** The place a case shows: its own block, or the other place the same code stands. */
+export type Place = { file: string; line: number | null; endLine?: number | undefined }
+
+/** The two places of a duplicated block, the case's own first; one place for any other case. */
+export const placesOf = (violation: Violation): Place[] => {
+  if (violation.file === null) return []
+  const own = { file: violation.file, line: violation.line, endLine: violation.endLine }
+  return violation.other ? [own, violation.other] : [own]
+}
+
+export const linesOf = (place: Place) =>
+  place.line === null ? 0 : (place.endLine ?? place.line) - place.line + 1
+
+/** `12–24` for a block, `12` for a line, nothing for a whole file. */
+export const rangeOf = (place: Place) => {
+  if (place.line === null) return ''
+  return place.endLine && place.endLine > place.line
+    ? `${place.line}–${place.endLine}`
+    : String(place.line)
+}
+
+/** The lines a block holds: those of its own place. */
+const blockSize = (block: Violation) => {
+  const own = placesOf(block)[0]
+  return own ? linesOf(own) : 0
+}
+
+/** The lines a rule's blocks hold, when every block is listed; null when the list was cut. */
+export const blockLines = (rule: RuleResult) =>
+  rule.count === rule.violations.length
+    ? rule.violations.reduce((sum, block) => sum + blockSize(block), 0)
+    : null
+
+/** The blocks that link the same two files as this one, and the lines they hold together. */
+export const sharedWith = (violations: Violation[], current: Violation) => {
+  const same = violations.filter(
+    (other) => other.file === current.file && other.other?.file === current.other?.file,
+  )
+  return {
+    blocks: same.length,
+    lines: same.reduce((sum, block) => sum + blockSize(block), 0),
+  }
+}
+
 /** The case a step leads to; it stops at both ends instead of wrapping around. */
 export const stepCase = (index: number, delta: number, total: number) =>
   Math.max(0, Math.min(index + delta, total - 1))

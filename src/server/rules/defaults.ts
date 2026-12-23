@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ANY_PATTERN } from '../../shared/config'
 import type { LayerConfig, RuleConfig } from '../../shared/config'
+import { usesJscpd } from './jscpd'
 
 export const packageManager = (root: string) => {
   if (existsSync(join(root, 'pnpm-lock.yaml'))) return 'pnpm'
@@ -48,6 +49,16 @@ const toolingRules = (root: string): RuleConfig[] => {
   return rules
 }
 
+/**
+ * Duplicated code is measured by the project's own jscpd, so the rule is there only when the
+ * project has it. A baseline recorded before does not hold the rule: `--check` then reports it
+ * without checking it, and an upgrade fails no CI.
+ */
+const duplicationRules = (root: string): RuleConfig[] =>
+  usesJscpd(root)
+    ? [{ id: 'CC-DUP', family: 'clean-code', severity: 'low', kind: 'duplication' }]
+    : []
+
 /** The database rules apply only to a project with a Drizzle config; they are in beta. */
 const databaseRules = (database: DatabaseDefaults): RuleConfig[] => {
   if (!database.found) return []
@@ -87,6 +98,7 @@ export const defaultRules = (
       pattern: ANY_PATTERN,
       files: '**/*.{ts,tsx}',
     },
+    ...duplicationRules(root),
     ...toolingRules(root),
     ...databaseRules(database),
     {

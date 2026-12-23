@@ -98,6 +98,22 @@ export type Violation = {
   package?: string | null
   /** The file it names is no longer in the project: the run that found it is older than that. */
   missing?: boolean
+  /** The last line of the block, when the finding is a block and not a line. */
+  endLine?: number
+  /** Where the same code stands again, for a duplicated block. */
+  other?: { file: string; line: number; endLine: number }
+}
+
+/** What it takes to measure duplicated code here, for the page that suggests it. */
+export type DuplicationSetup = {
+  /** The rule of the config that measures it; null when none does. */
+  rule: string | null
+  /** jscpd is in the project's node_modules. */
+  installed: boolean
+  /** The project's package.json asks for jscpd. */
+  declared: boolean
+  /** The command that adds jscpd with the project's package manager. */
+  install: string
 }
 
 export type RuleStatus = 'pass' | 'fail' | 'not-run' | 'error'
@@ -186,6 +202,7 @@ export type Analysis = {
   history: HistoryEntry[]
   /** Where the project's pipelines run `code-atlas --check`: empty when none does. */
   ci: CiCheck[]
+  duplication: DuplicationSetup
 }
 
 export type Bucket = { min: number; max: number | null; count: number }

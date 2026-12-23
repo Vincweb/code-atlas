@@ -55,6 +55,7 @@ const KIND_FIELDS: Record<RuleKind, { required: string[]; optional: string[] }> 
   docs: { required: [], optional: ['features'] },
   'dependency-updates': { required: [], optional: [] },
   outdated: { required: [], optional: ['timeoutSec'] },
+  duplication: { required: [], optional: ['timeoutSec'] },
 }
 
 const FIELD_TYPES: Record<string, 'string' | 'number' | 'boolean'> = {

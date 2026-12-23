@@ -13,7 +13,7 @@ import { EqualIcon } from '../icons'
 import { nodeOfFile } from '../graph/view'
 import { Button } from '../ui'
 import { Cases } from './Cases'
-import { fileCount, sinceBaseline } from './model'
+import { blockLines, fileCount, sinceBaseline } from './model'
 import { ByPackage, RuleFacts, ScoreBox } from './parts'
 import { RunPanel } from './RunPanel'
 
@@ -34,7 +34,13 @@ const Tally = ({ analysis, rule }: Pick<Props, 'analysis' | 'rule'>) => {
   const gone = rule.violations.filter((violation) => violation.missing)
   return (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-muted">
-      {rule.count > 0 && <span>{t.rules.tally(rule.count, fileCount(rule.violations))}</span>}
+      {rule.count > 0 && (
+        <span>
+          {rule.kind === 'duplication'
+            ? t.duplication.tally(rule.count, blockLines(rule))
+            : t.rules.tally(rule.count, fileCount(rule.violations))}
+        </span>
+      )}
       {gone.length > 0 && <span>{t.rules.goneCount(gone.length, fileCount(gone))}</span>}
       {diff === null && <span>{t.rules.offBaseline}</span>}
       {diff === 0 && (

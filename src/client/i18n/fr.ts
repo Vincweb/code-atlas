@@ -2,6 +2,7 @@ import type { Strings } from './en'
 import { landingFr } from './landing.fr'
 import { learnFr } from './learn.fr'
 import { paletteFr } from './palette.fr'
+import { duplicationFr } from './duplication.fr'
 import { rulesFr } from './rules.fr'
 import { configHelpFr } from './configHelp.fr'
 import { auditsFr } from './audits.fr'
@@ -107,6 +108,7 @@ export const fr: Strings = {
     maxParams: (max: number) => `Fonctions à plus de ${max} paramètres`,
     dependencyUpdates: 'Mises à jour des dépendances automatisées (Dependabot, Renovate)',
     outdated: 'Dépendances en retard d’une version majeure, ou dépréciées',
+    duplication: 'Code dupliqué',
     pattern: (pattern: string) => `Motif /${pattern}/`,
     any: 'Type any',
     aiArch: 'Revue d’architecture par Claude',
@@ -126,6 +128,7 @@ export const fr: Strings = {
 
   rules: rulesFr,
   palette: paletteFr,
+  duplication: duplicationFr,
 
   metrics: {
     intro:

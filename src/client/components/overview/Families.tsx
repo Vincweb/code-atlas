@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isProgramKind } from '../../../shared/config'
 import type { RuleConfig } from '../../../shared/config'
 import type { Analysis, Baseline, FamilyScore, RuleResult } from '../../../shared/types'
 import { cx } from '../../util/cx'
@@ -74,7 +75,7 @@ const worstFirst = (rules: RuleResult[]): RuleResult[] =>
 const RunCommands = ({ rules, root }: { rules: RuleResult[]; root: string }) => {
   const t = useT()
   const runner = useRunner(root)
-  const commands = rules.filter((rule) => rule.kind === 'command')
+  const commands = rules.filter((rule) => isProgramKind(rule.kind))
   const neverRan = commands.filter((rule) => rule.status === 'not-run')
   const stale = commands.filter((rule) => rule.stale && rule.status !== 'not-run')
   const due = [...neverRan, ...stale]

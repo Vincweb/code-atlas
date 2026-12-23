@@ -9,12 +9,13 @@ import type {
   Scores,
 } from '../../shared/types'
 import { workspaceMembers } from '../engine/workspace'
-import { RUN_KINDS, isDbKind } from '../../shared/config'
+import { RUN_KINDS, isDbKind, isProgramKind } from '../../shared/config'
 import { runAi } from './ai'
-import { makeBaseline, regressionsOf } from './baseline'
+import { isNewToBaseline, makeBaseline, regressionsOf } from './baseline'
 import { logCheck } from './checkLog'
 import { markMissing } from './missing'
 import { runCommand } from './command'
+import { runDuplication } from './duplication'
 import { runOutdated } from './outdated'
 import { ownersOf, settle } from './packages'
 import type { Owners } from './packages'
@@ -57,7 +58,7 @@ const gates = (rule: RuleConfig) =>
 /** The rules a baseline counts without running anything: the static ones --check gates on. */
 const staticGates = (config: ResolvedConfig, statics: Map<string, RuleResult>) =>
   config.rules.flatMap((rule) =>
-    gates(rule) && rule.kind !== 'command' ? [statics.get(rule.id) as RuleResult] : [],
+    gates(rule) && !isProgramKind(rule.kind) ? [statics.get(rule.id) as RuleResult] : [],
   )
 
 /**
@@ -136,7 +137,9 @@ export const runRule = async (opts: {
         })
       : rule.kind === 'outdated'
         ? await runOutdated(root, rule, base)
-        : await runAi(root, rule, config, base)
+        : rule.kind === 'duplication'
+          ? await runDuplication(root, rule, config, base)
+          : await runAi(root, rule, config, base)
   // A cancelled run found nothing worth keeping: the previous result stays.
   if (!signal?.aborted) writeRun(stateDir, rule, result)
   onEvent({ type: 'done', result })
@@ -155,7 +158,7 @@ type CheckOptions = {
   log: (line: string) => void
 }
 
-/** The rules --check gates on: the static ones of this analysis, and each command run now. */
+/** The rules --check gates on: the static ones of this analysis, and each program run now. */
 const gatedRules = async (
   opts: CheckOptions,
   owners: Owners | null,
@@ -165,12 +168,12 @@ const gatedRules = async (
   const rules: RuleResult[] = []
   for (const rule of config.rules) {
     if (!gates(rule)) continue
-    if (rule.kind !== 'command') {
+    if (rule.kind !== 'command' && rule.kind !== 'duplication') {
       rules.push(statics.get(rule.id) as RuleResult)
       continue
     }
     if (skipCommands) continue
-    log(`… ${rule.id} ${rule.run}`)
+    log(`… ${rule.id} ${rule.kind === 'command' ? rule.run : 'jscpd'}`)
     const result = await runRule({
       root,
       config,
@@ -183,6 +186,14 @@ const gatedRules = async (
   }
   return rules
 }
+
+/**
+ * Whether a rule that could not be measured fails the check: a command always, duplicated code
+ * once a baseline holds it. Before that it is only reported, so a CI without jscpd stays green.
+ */
+const failsUnmeasured = (rule: RuleResult, baseline: Baseline | null) =>
+  rule.status === 'error' &&
+  (rule.kind === 'command' || (rule.kind === 'duplication' && !isNewToBaseline(rule, baseline)))
 
 export const runCheck = async (
   opts: CheckOptions,
@@ -201,7 +212,7 @@ export const runCheck = async (
   const packages = scoresByPackage(rules, owners)
   const baseline = readBaseline(stateDir)
   const regressions = regressionsOf(rules, baseline, packages)
-  const errored = rules.some((rule) => rule.kind === 'command' && rule.status === 'error')
+  const errored = rules.some((rule) => failsUnmeasured(rule, baseline))
   logCheck({ engine, rules, scores, packages, regressions, baseline, errored, recording }, log)
   return {
     ok: regressions.length === 0 && !errored,

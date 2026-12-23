@@ -57,6 +57,7 @@ Every rule: { "id": unique string, "family": "architecture" | "clean-code" | "to
 - "ai" { "prompt": string, "files"?: glob, "model"?: string } — Claude reads the code read-only and reports findings for the prompt.
 - "dependency-updates" — one violation when neither Dependabot (.github/dependabot.yml) nor Renovate (renovate.json, .renovaterc*, .github/renovate.json, "renovate" in package.json) is configured.
 - "outdated" { "timeoutSec"?: number } — run on demand: npm outdated or pnpm outdated, one violation per dependency behind its latest major (or minor below 1.0) or deprecated. Needs the network; never in --check, since a release upstream must not fail an unchanged CI.
+- "duplication" { "timeoutSec"?: number } — run on demand and by --check: the jscpd installed in the project (never downloaded) over the included folders, one violation per block of code written twice, both places given. jscpd's own config (.jscpd.json) sets what counts as a block. Until a baseline holds the rule, --check reports it without checking it. Added by default when the project has jscpd.
 
 Scoring: a rule scores 100 × 0.5^(violations / half-life), half-life 1, 3, 6, 12 for critical, high, medium, low. A family is the severity-weighted mean of its rules (8, 4, 2, 1).
 

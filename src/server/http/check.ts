@@ -1,3 +1,4 @@
+import { isProgramKind } from '../../shared/config'
 import type { CheckVerdict } from '../../shared/report'
 import { analyzeEngine } from '../engine'
 import { gitState } from '../project/git'
@@ -33,6 +34,6 @@ export const checkVerdict = async (root: string, overrides: Overrides): Promise<
     newRules: report.newRules,
     baseline: report.baseline,
     overall: report.scores.overall,
-    skipped: config.rules.filter((rule) => rule.kind === 'command').map((rule) => rule.id),
+    skipped: config.rules.filter((rule) => isProgramKind(rule.kind)).map((rule) => rule.id),
   }
 }

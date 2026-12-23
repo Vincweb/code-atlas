@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { isProgramKind } from '../../../shared/config'
 import type { Analysis, RuleResult } from '../../../shared/types'
 import { useT } from '../../i18n'
 import { navigate, scopedPath, useRoute } from '../../state/router'
@@ -9,6 +10,7 @@ import { ChevronIcon } from '../icons'
 import { Link } from '../Link'
 import { RunDialog } from '../RunDialog'
 import { Button } from '../ui'
+import { DuplicationSetup, SuggestionRow, useSuggestion } from './DuplicationSetup'
 import { FILTERS, filterShowing, groupRules, matchesStatus, startFilter } from './model'
 import type { StatusFilter } from './model'
 import { RuleDetail } from './RuleDetail'
@@ -41,8 +43,10 @@ export const RulesTab = ({ analysis, root }: { analysis: Analysis; root: string 
     analysis.scores.families,
     rules.filter((rule) => matchesStatus(rule, status)),
   )
-  const selected = linked ?? groups[0]?.rules[0]
-  const commandIds = rules.filter((rule) => rule.kind === 'command').map((rule) => rule.id)
+  const suggestion = useSuggestion(analysis, root, linked ? null : focused)
+  const reading = linked !== undefined || suggestion.open
+  const selected = suggestion.open ? undefined : (linked ?? groups[0]?.rules[0])
+  const commandIds = rules.filter((rule) => isProgramKind(rule.kind)).map((rule) => rule.id)
 
   /** A filter that hides the rule being read lets go of it: the list then opens its first one. */
   const pick = (next: StatusFilter) => {
@@ -65,11 +69,11 @@ export const RulesTab = ({ analysis, root }: { analysis: Analysis; root: string 
         status={status}
         onStatus={pick}
         selected={selected?.id}
-        linked={linked !== undefined}
+        linked={reading}
         busy={(id) => runner.states[id]?.running ?? false}
         className={cx(
           'lg:sticky lg:top-[4.25rem] lg:flex lg:max-h-[calc(100vh-5.25rem)] lg:w-80 lg:shrink-0 lg:overflow-y-auto',
-          linked ? 'hidden' : 'flex',
+          reading ? 'hidden' : 'flex',
         )}
       >
         {commandIds.length > 0 && (
@@ -82,8 +86,15 @@ export const RulesTab = ({ analysis, root }: { analysis: Analysis; root: string 
             )}
           </div>
         )}
+        {suggestion.offered && (
+          <SuggestionRow
+            to={suggestion.to}
+            current={suggestion.open}
+            installed={analysis.duplication.installed}
+          />
+        )}
       </RuleList>
-      <div className={cx('min-w-0 flex-1 flex-col gap-3 lg:flex', linked ? 'flex' : 'hidden')}>
+      <div className={cx('min-w-0 flex-1 flex-col gap-3 lg:flex', reading ? 'flex' : 'hidden')}>
         <Link
           to={scopedPath(root, 'rules')}
           className="flex w-fit items-center gap-1 text-accent hover:underline lg:hidden"
@@ -91,6 +102,7 @@ export const RulesTab = ({ analysis, root }: { analysis: Analysis; root: string 
           <ChevronIcon className="size-3.5 rotate-180" />
           {t.rules.back}
         </Link>
+        {suggestion.open && <DuplicationSetup analysis={analysis} onDismiss={suggestion.dismiss} />}
         {selected && (
           <RuleDetail
             key={selected.id}

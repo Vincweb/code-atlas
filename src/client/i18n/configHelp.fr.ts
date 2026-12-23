@@ -201,6 +201,7 @@ export const configHelpFr: typeof configHelpEn = {
     docs: 'Docs',
     'dependency-updates': 'Mises à jour des dépendances',
     outdated: 'Dépendances obsolètes',
+    duplication: 'Duplication',
     'db-layers': 'Couches de base',
     'db-mutual': 'Allers-retours en base',
     'db-siblings': 'Features sœurs en base',
