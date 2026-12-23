@@ -13,7 +13,7 @@ import { detectWorkspaces, pnpmPackages, workspaceMembers } from '../src/server/
 import { evaluate, makeBaseline, runCheck } from '../src/server/rules'
 import { parseCommandOutput } from '../src/server/rules/command'
 import { writeBaseline } from '../src/server/rules/state'
-import { isProject } from '../src/server/project/discover'
+import { isProject, places } from '../src/server/project/discover'
 import { analyzeProject } from '../src/server/project'
 import { scopeAnalysis } from '../src/shared/scope'
 
@@ -281,4 +281,25 @@ test('a monorepo draft keeps the packages’ features and stacks the packages', 
     { name: 'Layer 2', features: ['packages/math/**'] },
   ])
   assert.ok(draft.rules?.some((rule) => rule.kind === 'layers'))
+})
+
+test('the start page offers a usual folder once, however the disk spells it', () => {
+  const home = mkdtempSync(path.join(tmpdir(), 'atlas-home-'))
+  mkdirSync(path.join(home, 'Projects'))
+  mkdirSync(path.join(home, 'Documents'))
+  const before = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE }
+  process.env.HOME = home
+  process.env.USERPROFILE = home
+  try {
+    // A disk blind to case answers for `projects` too: it is the same folder, listed once.
+    assert.deepEqual(
+      places(home).map((place) => place.name),
+      ['~', 'Projects', 'Documents'],
+    )
+  } finally {
+    for (const [name, value] of Object.entries(before))
+      if (value === undefined) delete process.env[name]
+      else process.env[name] = value
+    rmSync(home, { recursive: true, force: true })
+  }
 })
