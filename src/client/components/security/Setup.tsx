@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { StrixTools } from '../../../shared/types'
 import { useT } from '../../i18n'
+import { LINKS } from '../../util/links'
 import { Button, Spinner } from '../ui'
 import { INSTALL_COMMAND, LLM_EXAMPLE } from './model'
 import { Check, Command } from './parts'
@@ -24,6 +25,14 @@ const LlmCheck = ({ llm }: { llm: StrixTools['llm'] }) => {
         <>
           <span>{words.llmText}</span>
           <Command command={LLM_EXAMPLE} />
+          <a
+            href={LINKS.strixModels}
+            target="_blank"
+            rel="noreferrer"
+            className="self-start text-accent hover:underline"
+          >
+            {words.llmModels}
+          </a>
         </>
       )}
     </Check>

@@ -61,6 +61,7 @@ export const securityEn = {
     llmFile: 'Settings found in ~/.strix/cli-config.json',
     llmText:
       'Strix reads its model and key from the environment code-atlas was started in, or from ~/.strix/cli-config.json. Set them, then restart code-atlas from that terminal:',
+    llmModels: 'The models Strix recommends',
   },
   tooling: {
     title: 'Strix in the project’s tooling',

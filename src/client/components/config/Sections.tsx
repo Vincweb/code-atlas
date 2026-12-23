@@ -2,6 +2,7 @@ import { projectPath } from '../../../shared/routes'
 import type { Analysis } from '../../../shared/types'
 import { useT } from '../../i18n'
 import { ruleSetting } from '../../util/ruleSetting'
+import { ModelHelp } from '../audits/ModelHelp'
 import { Link } from '../Link'
 import { SeverityBadge } from '../badges'
 import { groupByPattern, stackOf } from './model'
@@ -222,6 +223,7 @@ export const AiSection = ({ analysis, root }: { analysis: Analysis; root: string
           </div>
         ))}
       </dl>
+      <ModelHelp />
     </Section>
   )
 }

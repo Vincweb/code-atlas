@@ -25,6 +25,7 @@ code-atlas.json sits at the project root. Plain JSON, no comments. Every key is 
 - allow: [from, to][] — pairs of feature-id globs accepted despite the layers (drawn dashed, never a violation).
 - rules: Rule[] — when present, replaces the default rule set entirely.
 - ai: { "model"?: string, "language"?: string } — defaults for "ai" rules: "sonnet", "English".
+  - "model" is what Claude Code's --model takes: an alias ("opus", "sonnet", "haiku", "fable"), which follows the latest model of its line, or a full model name to pin one.
 - database (beta): the Drizzle schema, read as source from the first drizzle.config.* found under the project (or its workspace).
   - "config": path of the Drizzle config to read, relative to the project root, when several exist.
   - "features": { "name": string, "tables": string[] }[] — ordered globs over table names ("customer_*", "backoffice.*"); the first match wins. A table no pattern matches is grouped by the first word of its name.

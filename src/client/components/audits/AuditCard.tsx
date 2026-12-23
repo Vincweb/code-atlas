@@ -57,6 +57,11 @@ const AuditFacts = ({
       </span>
       <span>
         {result?.ranAt ? help.lastRun(relativeTime(result.ranAt, t.locale)) : help.neverRun}
+        {result?.ranAt && result.model && (
+          <>
+            {help.answeredBy} <span className="font-mono">{result.model}</span>
+          </>
+        )}
       </span>
       {ran && <span>{t.rules.violations(result.count)}</span>}
     </p>

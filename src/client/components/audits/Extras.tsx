@@ -1,5 +1,6 @@
 import type { Analysis } from '../../../shared/types'
 import { useT } from '../../i18n'
+import { ModelHelp } from './ModelHelp'
 
 export const Extras = ({ analysis }: { analysis: Analysis }) => {
   const t = useT()
@@ -21,6 +22,7 @@ export const Extras = ({ analysis }: { analysis: Analysis }) => {
             </div>
           ))}
         </dl>
+        <ModelHelp />
         <h2 className="mt-2 text-[16px] font-semibold tracking-tight">{help.safetyTitle}</h2>
         <ul className="flex list-disc flex-col gap-1.5 pl-5 leading-relaxed text-muted">
           {help.safety.map((line) => (

@@ -10,6 +10,7 @@ export const finishRun = (
     violations?: Violation[]
     error?: string | null
     ok?: boolean
+    model?: string | null
   },
 ): RuleResult => {
   const violations = outcome.violations ?? []
@@ -29,6 +30,7 @@ export const finishRun = (
     commit,
     stale: false,
     error,
+    ...(outcome.model ? { model: outcome.model } : {}),
   }
 }
 

@@ -39,7 +39,7 @@ test('progress lines', () => {
       JSON.stringify({ type: 'system', subtype: 'init', model: 'claude-sonnet-5' }),
       root,
     ),
-    { progress: 'Model claude-sonnet-5' },
+    { progress: 'Model claude-sonnet-5', model: 'claude-sonnet-5' },
   )
   assert.deepEqual(
     parseStreamLine(
@@ -169,6 +169,8 @@ test('runAi turns findings into violations', async () => {
   assert.equal('costUsd' in result, false)
   assert.deepEqual(result.violations, [{ file: 'src/a.ts', line: null, message: 'bad' }])
   assert.ok(events.some((e) => e.type === 'progress' && e.message === 'Model m'))
+  // The config names an alias; the result keeps the model that answered.
+  assert.equal(result.model, 'm')
 })
 
 test('runAi reports errors', async () => {
