@@ -1,6 +1,8 @@
+import { useMemo } from 'react'
 import { RUN_KINDS } from '../../../shared/config'
 import type { Analysis, RuleResult } from '../../../shared/types'
 import { useT } from '../../i18n'
+import { usePkg } from '../../state/router'
 import { hasOutput } from '../../state/runs'
 import type { RunState } from '../../state/runs'
 import { fixPrompt } from '../../util/claudePrompt'
@@ -8,6 +10,7 @@ import { cx } from '../../util/cx'
 import { SeverityBadge, StaleBadge } from '../badges'
 import { ClaudeActions } from '../ClaudeActions'
 import { EqualIcon } from '../icons'
+import { nodeOfFile } from '../graph/view'
 import { Button } from '../ui'
 import { Cases } from './Cases'
 import { fileCount, sinceBaseline } from './model'
@@ -89,6 +92,8 @@ export const RuleDetail = ({ analysis, root, rule, title, state, onRun, onCancel
   const t = useT()
   const ran = rule.status === 'pass' || rule.status === 'fail'
   const fixable = rule.status === 'fail' && rule.violations.length > 0
+  const pkg = usePkg()
+  const nodeOf = useMemo(() => nodeOfFile(analysis, pkg), [analysis, pkg])
   return (
     <article className="flex min-w-0 flex-col gap-4">
       <header className="flex flex-wrap items-start gap-x-4 gap-y-3">
@@ -126,7 +131,11 @@ export const RuleDetail = ({ analysis, root, rule, title, state, onRun, onCancel
       )}
       <Lesson rule={rule} />
       {rule.packages && <ByPackage analysis={analysis} rule={rule} />}
-      {rule.violations.length > 0 ? <Cases rule={rule} root={root} /> : <Quiet rule={rule} />}
+      {rule.violations.length > 0 ? (
+        <Cases rule={rule} root={root} nodeOf={nodeOf} />
+      ) : (
+        <Quiet rule={rule} />
+      )}
     </article>
   )
 }

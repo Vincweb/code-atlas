@@ -30,17 +30,24 @@ export const ViewerProvider = ({ root, children }: { root: string; children: Rea
   )
 }
 
-type FileLinkProps = { file: string; line?: number | null; className?: string }
+type FileLinkProps = {
+  file: string
+  line?: number | null
+  /** What the link reads, where the whole path would not fit. */
+  label?: string
+  className?: string
+}
 
-export const FileLink = ({ file, line, className }: FileLinkProps) => {
+export const FileLink = ({ file, line, label, className }: FileLinkProps) => {
   const { open } = useViewer()
   return (
     <button
       type="button"
       onClick={() => open(file, line ?? null)}
+      title={label ? file : undefined}
       className={cx('font-mono text-[12px] break-all text-accent hover:underline', className)}
     >
-      {line ? `${file}:${line}` : file}
+      {label ?? (line ? `${file}:${line}` : file)}
     </button>
   )
 }

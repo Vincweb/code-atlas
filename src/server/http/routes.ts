@@ -25,6 +25,7 @@ import { claudeStatus } from './claudeStatus'
 import { openUrl } from './open'
 import { runRoutes } from './runs'
 import type { Runs } from './runs'
+import { checkVerdict } from './check'
 import { securityRoutes } from './security'
 
 const MAX_FILE_BYTES = 2_000_000
@@ -35,6 +36,7 @@ const isForeign = (request: http.IncomingMessage) => {
 
 const GUARDED_ROUTES: string[] = [
   API.analysis,
+  API.check,
   API.createConfig,
   API.claudeOpen,
   API.file,
@@ -177,6 +179,16 @@ const projectRoutes = ({ overrides, runs, scans }: RouteContext) =>
     [
       API.analysis,
       ({ response, root }) => json(response, analyzeProject(root, overrides, { record: true })),
+    ],
+    [
+      API.check,
+      ({ response, root }) => {
+        checkVerdict(root, overrides).then(
+          (verdict) => json(response, verdict),
+          (error: unknown) =>
+            json(response, { error: error instanceof Error ? error.message : String(error) }, 500),
+        )
+      },
     ],
     [
       API.draft,

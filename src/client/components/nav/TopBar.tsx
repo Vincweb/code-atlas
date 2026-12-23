@@ -4,6 +4,7 @@ import { useT } from '../../i18n'
 import { formatDuration } from '../../util/format'
 import { BranchBadge } from '../BranchBadge'
 import { ChevronIcon, MenuIcon, RefreshIcon } from '../icons'
+import { SearchField } from '../palette/SearchField'
 import { HeaderSkeleton, ProgressBar } from '../skeletons'
 import { Badge, Button, Spinner } from '../ui'
 
@@ -12,12 +13,14 @@ type Props = {
   analysis: Analysis | undefined
   busy: boolean
   onReanalyse: () => void
+  /** Opens the search. */
+  onSearch: () => void
   /** Opens the menu where it is not in view, under the `lg` width. */
   onMenu: () => void
 }
 
 /** Where one is, what was analysed, and the way to analyse again. */
-export const TopBar = ({ tab, analysis, busy, onReanalyse, onMenu }: Props) => {
+export const TopBar = ({ tab, analysis, busy, onReanalyse, onSearch, onMenu }: Props) => {
   const t = useT()
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-bg">
@@ -53,6 +56,14 @@ export const TopBar = ({ tab, analysis, busy, onReanalyse, onMenu }: Props) => {
             <Badge className="border-warn-line bg-warn-bg text-warn">{t.project.modified}</Badge>
           )}
         </div>
+        {analysis && (
+          <SearchField
+            placeholder={t.palette.placeholder}
+            label={t.palette.open}
+            onOpen={onSearch}
+            className="lg:w-[min(300px,24vw)]"
+          />
+        )}
         {analysis && (
           <span className="hidden text-muted xl:inline">
             {t.project.analysedIn(formatDuration(analysis.durationMs))}

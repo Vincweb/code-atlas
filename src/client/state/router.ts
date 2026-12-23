@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
-import { PROJECT_PATH, TABS, projectPath } from '../../shared/routes'
-import type { Tab } from '../../shared/routes'
+import { PROJECT_PATH, TABS, graphQuery, parseGraphView, projectPath } from '../../shared/routes'
+import type { GraphView, Tab } from '../../shared/routes'
 
 export type Route = {
   view: 'welcome' | 'project'
@@ -9,6 +9,8 @@ export type Route = {
   rule: string | null
   /** The monorepo package the page is scoped to. */
   pkg: string | null
+  /** What the graph page shows: its selection and its filters. */
+  graph: GraphView
 }
 
 const isTab = (value: string | null): value is Tab => TABS.some((tab) => tab === value)
@@ -23,6 +25,7 @@ const parse = (): Route => {
     tab: isTab(tab) ? tab : 'overview',
     rule: url.searchParams.get('rule'),
     pkg: url.searchParams.get('pkg') || null,
+    graph: parseGraphView(url.searchParams),
   }
 }
 
@@ -58,6 +61,10 @@ export const scopedPath = (root: string, tab: Tab = 'overview', rule?: string | 
     rule,
     tab === 'config' || tab === 'security' || tab === 'database' ? null : route.pkg,
   )
+
+/** The graph page on a view of it: a feature selected, a filter set. */
+export const graphPath = (root: string, view: GraphView) =>
+  `${scopedPath(root, 'graph')}${graphQuery(view)}`
 
 export const navigate = (to: string, { replace = false }: { replace?: boolean } = {}) => {
   if (replace) window.history.replaceState(null, '', to)

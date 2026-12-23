@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { RuleResult, Violation } from '../../../shared/types'
 import { useT } from '../../i18n'
-import { scopedPath } from '../../state/router'
+import { NO_GRAPH_VIEW } from '../../../shared/routes'
+import { graphPath } from '../../state/router'
 import { cx } from '../../util/cx'
 import { CodePane } from '../code/CodePane'
 import { EditorLink } from '../code/EditorLink'
@@ -129,14 +130,21 @@ const Findings = ({ rule }: { rule: RuleResult }) => {
  * A rule's cases and the code of the one being read, side by side: stepping through them never
  * leaves the rule, where a window over the page had to be closed between two cases.
  */
-export const Cases = ({ rule, root }: { rule: RuleResult; root: string }) =>
-  rule.violations.some((violation) => violation.file) ? (
-    <Reader rule={rule} root={root} />
+type Props = {
+  rule: RuleResult
+  root: string
+  /** The node of the graph a file belongs to, for the link that shows a case there. */
+  nodeOf: (file: string) => string | null
+}
+
+export const Cases = (props: Props) =>
+  props.rule.violations.some((violation) => violation.file) ? (
+    <Reader {...props} />
   ) : (
-    <Findings rule={rule} />
+    <Findings rule={props.rule} />
   )
 
-const Reader = ({ rule, root }: { rule: RuleResult; root: string }) => {
+const Reader = ({ rule, root, nodeOf }: Props) => {
   const t = useT()
   const cases = useMemo(() => casesOf(rule.violations), [rule.violations])
   const [picked, setPicked] = useState(0)
@@ -216,7 +224,10 @@ const Reader = ({ rule, root }: { rule: RuleResult; root: string }) => {
           </button>
           {GRAPH_KINDS.includes(rule.kind) && (
             <Link
-              to={scopedPath(root, 'graph')}
+              to={graphPath(root, {
+                ...NO_GRAPH_VIEW,
+                node: current.file ? nodeOf(current.file) : null,
+              })}
               aria-label={t.rules.seeGraph}
               title={t.rules.seeGraph}
               className={STEP}

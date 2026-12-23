@@ -22,6 +22,13 @@ export const FolderIcon = ({ className }: { className?: string }) => (
   </Svg>
 )
 
+export const FileIcon = ({ className }: { className?: string }) => (
+  <Svg className={className}>
+    <path d="M13.5 3.5h-6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-10l-5-5Z" />
+    <path d="M13.5 3.5v5h5" />
+  </Svg>
+)
+
 export const HomeIcon = ({ className }: { className?: string }) => (
   <Svg className={className}>
     <path d="M4 11 12 4.5 20 11M6 9.5V19h4.5v-5h3v5H18V9.5" />
