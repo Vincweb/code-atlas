@@ -4,6 +4,7 @@ import type { Analysis, RuleResult } from '../../../shared/types'
 import { useT } from '../../i18n'
 import { navigate, scopedPath, useRoute } from '../../state/router'
 import { useRunner } from '../../state/runs'
+import { isExport } from '../../state/snapshot'
 import { cx } from '../../util/cx'
 import { ruleTitle } from '../../util/ruleTitle'
 import { ChevronIcon } from '../icons'
@@ -76,7 +77,7 @@ export const RulesTab = ({ analysis, root }: { analysis: Analysis; root: string 
           reading ? 'hidden' : 'flex',
         )}
       >
-        {commandIds.length > 0 && (
+        {!isExport && commandIds.length > 0 && (
           <div className="flex flex-wrap gap-2 px-1 pt-1">
             <Button onClick={() => void runner.runAll(commandIds)} disabled={runner.busy}>
               {t.rules.runAllCommands}

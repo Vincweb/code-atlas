@@ -4,7 +4,8 @@ import { NO_GRAPH_VIEW, WELCOME_PATH } from '../../../shared/routes'
 import type { Analysis } from '../../../shared/types'
 import { useT } from '../../i18n'
 import { absolutePath, editorUrl, useEditor } from '../../state/editor'
-import { graphPath, navigate, scopedPath, usePkg } from '../../state/router'
+import { PAGES, graphPath, navigate, scopedPath, usePkg } from '../../state/router'
+import { isExport, snapshot } from '../../state/snapshot'
 import { cx } from '../../util/cx'
 import { FileIcon, FolderIcon, RefreshIcon, SearchIcon, TerminalIcon } from '../icons'
 import { TAB_ICONS } from '../nav/tabIcons'
@@ -28,6 +29,13 @@ const ACTION_ICONS: Record<Action, ReactNode> = {
   reanalyse: <RefreshIcon className="size-4" />,
   check: <TerminalIcon className="size-4" />,
   projects: <FolderIcon className="size-4" />,
+}
+
+/** What an exported page can answer to: no action, and a file only where GitHub shows it. */
+const isOffered = ({ target, tab }: Item) => {
+  if (tab && !PAGES.includes(tab)) return false
+  if (!isExport) return true
+  return target.kind === 'page' || (target.kind === 'file' && !!snapshot?.sourceUrl)
 }
 
 const iconOf = (item: Item): ReactNode => {
@@ -86,7 +94,7 @@ export const Palette = ({ root, analysis, onReanalyse, onClose }: Props) => {
         rule: (id) => scopedPath(root, 'rules', id),
         node: (id) => graphPath(root, { ...NO_GRAPH_VIEW, node: id }),
         nodeOf: nodeOfFile(analysis, pkg),
-      }),
+      }).filter(isOffered),
     [analysis, t, root, pkg],
   )
   const results = useMemo(() => search(items, query), [items, query])
@@ -124,7 +132,7 @@ export const Palette = ({ root, analysis, onReanalyse, onClose }: Props) => {
   const pick = ({ target }: Item, inEditor: boolean) => {
     if (target.kind === 'page') return go(target.to)
     if (target.kind === 'action') return act(target.action)
-    if (inEditor)
+    if (inEditor && !isExport)
       window.location.assign(editorUrl(editor, absolutePath(analysis.root, target.path), null))
     else viewer.open(target.path, null)
     onClose()
@@ -233,7 +241,7 @@ const Hints = ({ file }: { file: boolean }) => {
         <Kbd>↵</Kbd>
         {t.palette.hints.open}
       </span>
-      {file && (
+      {file && !isExport && (
         <span className="flex items-center gap-1.5">
           <Kbd>{MODIFIER}</Kbd>
           <Kbd>↵</Kbd>

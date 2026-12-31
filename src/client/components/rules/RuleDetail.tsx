@@ -5,6 +5,7 @@ import { useT } from '../../i18n'
 import { usePkg } from '../../state/router'
 import { hasOutput } from '../../state/runs'
 import type { RunState } from '../../state/runs'
+import { isExport } from '../../state/snapshot'
 import { fixPrompt } from '../../util/claudePrompt'
 import { cx } from '../../util/cx'
 import { SeverityBadge, StaleBadge } from '../badges'
@@ -114,7 +115,7 @@ export const RuleDetail = ({ analysis, root, rule, title, state, onRun, onCancel
         </div>
         <div className="flex flex-wrap items-start gap-2">
           <ScoreBox score={ran ? rule.score : null} />
-          {RUN_KINDS.includes(rule.kind) && (
+          {!isExport && RUN_KINDS.includes(rule.kind) && (
             <Button onClick={onRun} disabled={state?.running} className="h-8">
               {t.rules.run}
             </Button>

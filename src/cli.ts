@@ -3,6 +3,7 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { describeProject } from './server/describe'
+import { exportProject } from './server/export'
 import { isProject } from './server/project/discover'
 import { analyzeEngine } from './server/engine'
 import { gitState, offDefaultBranch, offDefaultBranchWarning } from './server/project/git'
@@ -34,6 +35,7 @@ const USAGE = `code-atlas — map and audit a TypeScript codebase
 Usage
   code-atlas [options]
   code-atlas describe [--root <path>] [--config <file>]
+  code-atlas export [--out <dir>] [--root <path>] [--config <file>] [--state <dir>]
   code-atlas mcp [--root <path>] [--config <file>] [--state <dir>]
 
 Options
@@ -56,6 +58,9 @@ Commands
   describe                the config format and the project's current state, written for an AI
                           assistant: features, layers, red edges with their imports, rules,
                           scores. Exits 2 when the config is invalid.
+  export                  write the page as one read-only HTML file with the analysis in it, and
+                          its history.json, to <state>/runs/export or --out. A history.json
+                          already there is carried on. Runs no rule: it shows the last results.
   mcp                     serve the same as MCP tools over stdio, for Claude Code or any MCP
                           client: claude mcp add -s project code-atlas -- npx -y @vincweb/code-atlas mcp
 
@@ -159,9 +164,25 @@ const runDescribe = (root: string, overrides: Overrides) => {
   return ok ? 0 : 2
 }
 
+const runExport = (root: string, overrides: Overrides, argv: string[]) => {
+  const out = valueOf(argv, '--out')
+  const { page, historyFile, points, analysis } = exportProject({
+    root,
+    overrides,
+    out: out ? path.resolve(out) : null,
+    version: readVersion(),
+  })
+  console.log(`Exported ${analysis.label}, overall score ${analysis.scores.overall ?? '–'}`)
+  console.log(`  page     ${page}`)
+  console.log(`  history  ${historyFile} (${points} on this branch)`)
+  return 0
+}
+
 /** The commands that need a project, each exiting 2 when the config or the engine fails. */
 const projectCommand = (argv: string[], format: Format) => {
   if (argv[0] === 'describe') return runDescribe
+  if (argv[0] === 'export')
+    return (root: string, overrides: Overrides) => runExport(root, overrides, argv)
   if (has(argv, '-c', '--check', '--update-baseline'))
     return (root: string, overrides: Overrides) => gate(root, overrides, argv, format)
   return null

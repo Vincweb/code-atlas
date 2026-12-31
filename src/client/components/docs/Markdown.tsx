@@ -4,7 +4,7 @@ import type { Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { linkTarget, withoutFrontMatter } from '../../../shared/docs'
 import { useT } from '../../i18n'
-import { useViewer } from '../viewer'
+import { FileLink } from '../viewer'
 
 const EXTERNAL = /^(https?:|mailto:)/i
 
@@ -16,7 +16,6 @@ const EXTERNAL = /^(https?:|mailto:)/i
  */
 export const DocMarkdown = ({ path, text }: { path: string; text: string }) => {
   const t = useT()
-  const { open } = useViewer()
   const components = useMemo<Components>(
     () => ({
       a: ({ href, children }) => {
@@ -29,14 +28,14 @@ export const DocMarkdown = ({ path, text }: { path: string; text: string }) => {
         const target = href && !href.startsWith('#') ? linkTarget(path, href) : null
         if (!target) return <span>{children}</span>
         return (
-          <button type="button" className="atlas-doc-link" onClick={() => open(target, null)}>
+          <FileLink file={target} className="atlas-doc-link">
             {children}
-          </button>
+          </FileLink>
         )
       },
       img: ({ alt }) => <span className="atlas-doc-image">{t.docs.image(alt ?? '')}</span>,
     }),
-    [path, open, t],
+    [path, t],
   )
   return (
     <div className="atlas-doc">

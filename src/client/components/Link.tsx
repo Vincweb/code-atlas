@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes, MouseEvent } from 'react'
-import { navigate } from '../state/router'
+import { hrefOf, navigate } from '../state/router'
 
 type Props = AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }
 
@@ -11,5 +11,5 @@ export const Link = ({ to, onClick, ...rest }: Props) => {
     event.preventDefault()
     navigate(to)
   }
-  return <a {...rest} href={to} onClick={handle} />
+  return <a {...rest} href={hrefOf(to)} onClick={handle} />
 }

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { isExport } from './snapshot'
 import { storedStore } from './stored'
 
 export type Theme = 'system' | 'light' | 'dark'
@@ -16,7 +17,8 @@ const apply = (value: Theme) => {
   else document.documentElement.dataset.theme = value
 }
 
-apply(store.get())
+// Whoever shows an exported page may have set its theme already: only a choice overrides it.
+if (!isExport || store.get() !== 'system') apply(store.get())
 
 export const setTheme = (next: Theme) => {
   if (next === store.get()) return

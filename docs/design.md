@@ -321,8 +321,7 @@ tools write `specs/<feature>/` or `.kiro/specs/<feature>/` — lists its own pat
 - **Rendered without HTML or images.** A README from a cloned repository is untrusted, on a page
   whose routes run commands: raw HTML is dropped, not rendered. A remote image would tell its host
   the project was opened, so an image shows its alt text. A relative link opens its file in the
-  viewer. The renderer (react-markdown, remark-gfm) is a dev dependency bundled into the page, in
-  a chunk of its own loaded with the first doc.
+  viewer. The renderer (react-markdown, remark-gfm) is a dev dependency bundled into the page.
 - **A rule, low.** `docs` reports each feature without a doc — never a package — against the
   package that holds it, narrowed by a glob over feature ids. It sits in the architecture family
   at low severity: a missing doc is a gap, not a fault, and a family of its own would weigh as
@@ -412,6 +411,25 @@ entries written before branches were count as the default branch's (every branch
 unknown). Analysing another branch stays allowed: the page's header shows it in the warning colour
 (the analysis carries `branch` and `defaultBranch`, not a warning), and `--update-baseline` warns
 when it records a baseline off the default branch. `--check` does not: in CI a pull request is always off the default branch.
+
+## Export: the page without its server
+
+A cloud session has no `localhost` anyone can open, and its disk is gone with it. `code-atlas
+export` writes the built page with a `Snapshot` — the answers of the read routes — in a JSON script
+element. The client's one `read` function answers from it when it is there, so every tab is the one
+the server feeds, not a second page to keep in step. What acts is hidden behind `isExport`.
+
+One file rather than a folder of assets: browsers refuse module scripts from `file://`, and a single
+file is what an artifact or a CI attachment takes. So the client is built as one script; the
+Markdown renderer, once a chunk of its own, saved 150 kB on a page served from the same machine.
+
+An exported page keeps its address in memory and puts only the tab in the hash: a sandboxed frame
+lets nothing else through. The history sits beside the page, not only in it, so the next export can
+carry it on without reading the page. A broken `history.json` stops the export instead of being
+replaced: it may be the only copy.
+
+A hosted dashboard the CLI pushes to was the alternative: accounts, tokens and a database to keep,
+for a page one person reads.
 
 ## MCP server, by hand
 

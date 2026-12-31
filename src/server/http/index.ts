@@ -10,7 +10,8 @@ import { json } from './api'
 import { openBrowser } from './open'
 import { apiHandler } from './routes'
 import { createRuns } from './runs'
-import { DEV_CLIENT, MISSING_CLIENT, clientIsBuilt, devPage, serveClientFile } from './static'
+import { clientIsBuilt } from '../clientDir'
+import { DEV_CLIENT, MISSING_CLIENT, devPage, serveClientFile } from './static'
 
 const errorPayload = (error: unknown) => {
   if (error instanceof ConfigError)

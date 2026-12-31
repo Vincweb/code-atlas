@@ -16,6 +16,7 @@ import type {
   StrixScanRequest,
   StrixTools,
 } from '../../shared/types'
+import { answerFrom, snapshot } from './snapshot'
 
 const errorIn = (payload: unknown) =>
   typeof payload === 'object' &&
@@ -54,7 +55,8 @@ const answerOf = async <T>(url: string, response: Response): Promise<T> => {
   return payload as T
 }
 
-const read = async <T>(url: string): Promise<T> => answerOf<T>(url, await fetch(url))
+const read = async <T>(url: string): Promise<T> =>
+  snapshot ? (answerFrom(snapshot, url) as T) : answerOf<T>(url, await fetch(url))
 
 export const fetchProjects = () => read<ProjectsPayload>(API.projects)
 

@@ -12,6 +12,7 @@ import { fixPrompt } from '../../util/claudePrompt'
 import { AuditProgress } from './AuditProgress'
 import { hasOutput } from '../../state/runs'
 import type { RunState } from '../../state/runs'
+import { isExport } from '../../state/snapshot'
 import { Button } from '../ui'
 import { scopedPath } from '../../state/router'
 
@@ -150,9 +151,11 @@ export const AuditCard = ({
       {result?.error && <p className="text-bad">{result.error}</p>}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button primary onClick={onRun} disabled={running}>
-          {help.run}
-        </Button>
+        {!isExport && (
+          <Button primary onClick={onRun} disabled={running}>
+            {help.run}
+          </Button>
+        )}
         <Button onClick={() => setFull((open) => !open)} aria-expanded={full}>
           {full ? help.hideFull : help.showFull}
         </Button>

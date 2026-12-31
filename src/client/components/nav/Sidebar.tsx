@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react'
 import type { Tab } from '../../../shared/routes'
 import type { Analysis } from '../../../shared/types'
 import { useT } from '../../i18n'
-import { scopedPath } from '../../state/router'
+import { PAGES, scopedPath } from '../../state/router'
 import { cx } from '../../util/cx'
 import { LINKS } from '../../util/links'
 import { BAND_BOX, BAND_TEXT, bandOf } from '../../util/score'
@@ -145,7 +145,7 @@ export const Sidebar = ({ tab, project, onToggle, ...shared }: Props) => {
                 {t.nav.groups[group.id]}
               </p>
             )}
-            {group.tabs.map(item)}
+            {group.tabs.filter((id) => PAGES.includes(id)).map(item)}
           </div>
         ))}
       </div>

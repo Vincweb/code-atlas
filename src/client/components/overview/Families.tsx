@@ -9,6 +9,7 @@ import type { Band } from '../../util/score'
 import { Link } from '../Link'
 import { Badge, Button, Spinner } from '../ui'
 import { useRunner } from '../../state/runs'
+import { isExport } from '../../state/snapshot'
 import { ruleTitle } from '../../util/ruleTitle'
 import { shortAge } from '../../util/format'
 import { hasRun } from './model'
@@ -204,7 +205,7 @@ const FamilyCard = ({
       ) : (
         <RuleList rules={rules} configs={configs} root={root} />
       )}
-      {family.family === 'tooling' && <RunCommands rules={rules} root={root} />}
+      {!isExport && family.family === 'tooling' && <RunCommands rules={rules} root={root} />}
       <CardFooter diff={diff} off={off} root={root} />
     </article>
   )

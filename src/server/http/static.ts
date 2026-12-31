@@ -1,14 +1,7 @@
 import fs from 'fs'
 import type http from 'http'
 import path from 'path'
-import { fileURLToPath } from 'url'
-
-export const clientDir = fileURLToPath(
-  new URL(
-    import.meta.url.includes('/src/server/') ? '../../../dist/client/' : './client/',
-    import.meta.url,
-  ),
-)
+import { clientDir } from '../clientDir'
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -21,8 +14,6 @@ const MIME: Record<string, string> = {
   '.png': 'image/png',
   '.woff2': 'font/woff2',
 }
-
-export const clientIsBuilt = () => fs.existsSync(path.join(clientDir, 'index.html'))
 
 export const serveClientFile = (pathname: string, response: http.ServerResponse) => {
   const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '')
