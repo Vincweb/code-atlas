@@ -18,6 +18,7 @@ export const rulesEn = {
   caseOf: (index: number, total: number) => `${index} of ${total}`,
   previous: 'Previous violation',
   next: 'Next violation',
+  notExported: 'An exported page does not hold the code of the project.',
   noFile: 'This finding names no file.',
   seeGraph: 'See in the graph',
   editor: {

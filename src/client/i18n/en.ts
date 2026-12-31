@@ -81,6 +81,7 @@ export const en = {
       `Not the default branch (${defaultBranch}): the scores and the history are ${branch}'s`,
     analysedIn: (duration: string) => `analysed in ${duration}`,
     reanalyse: 'Re-analyse',
+    exported: (when: string) => `read-only export · ${when}`,
   },
 
   tabs: {
@@ -196,6 +197,7 @@ export const en = {
     copied: 'Prompt copied',
     show: 'See the prompt',
     hide: 'Hide the prompt',
+    exportHint: 'Copy it into a Claude Code session on the project.',
     hint: 'The button opens a session in the Code tab of the Claude app, with this prompt ready to send; the app asks you to confirm the folder. Otherwise, copy it into any Claude conversation.',
   },
 

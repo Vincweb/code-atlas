@@ -5,6 +5,7 @@ import { useT } from '../../i18n'
 import { useProjects } from '../../state/queries'
 import { useRecentProjects } from '../../state/recent'
 import type { RecentProject } from '../../state/recent'
+import { isExport } from '../../state/snapshot'
 import { cx } from '../../util/cx'
 import { tildePath } from '../../util/path'
 import { BAND_BOX, BAND_TEXT, bandOf } from '../../util/score'
@@ -49,11 +50,39 @@ const Other = ({ project, home }: { project: RecentProject; home: string | undef
 
 type Props = { root: string; analysis: Analysis | undefined; collapsed: boolean }
 
+/** The project's name and size, beside the mark. */
+const Name = ({ analysis, folder }: { analysis: Analysis | undefined; folder: string }) => {
+  const t = useT()
+  return (
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span className="truncate text-[14px] leading-[18px] font-bold">
+        {analysis?.label ?? folder.split('/').filter(Boolean).pop()}
+      </span>
+      {analysis && (
+        <span className="truncate text-[11px] leading-4 text-muted">
+          {t.nav.size(analysis.stats.files, analysis.stats.features)}
+        </span>
+      )}
+    </span>
+  )
+}
+
+/** An exported page holds one project: its head names it and leads nowhere. */
+const OnlyProject = ({ root, analysis, collapsed }: Props) => (
+  <div className={cx('flex items-center', !collapsed && 'gap-2.5 px-2 py-1.5')}>
+    <Mark className="size-7 shrink-0" />
+    {!collapsed && <Name analysis={analysis} folder={root} />}
+  </div>
+)
+
+export const ProjectSwitcher = (props: Props) =>
+  isExport ? <OnlyProject {...props} /> : <Switcher {...props} />
+
 /**
  * The project's name at the head of the menu, and the way to another one. The folder's full path
  * waits behind it: on the title line it took the width the page needs.
  */
-export const ProjectSwitcher = ({ root, analysis, collapsed }: Props) => {
+const Switcher = ({ root, analysis, collapsed }: Props) => {
   const t = useT()
   const [open, setOpen] = useState(false)
   const box = useDismiss(open, () => setOpen(false))
@@ -78,16 +107,7 @@ export const ProjectSwitcher = ({ root, analysis, collapsed }: Props) => {
         <Mark className="size-7 shrink-0" />
         {!collapsed && (
           <>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-[14px] leading-[18px] font-bold">
-                {analysis?.label ?? here.split('/').filter(Boolean).pop()}
-              </span>
-              {analysis && (
-                <span className="truncate text-[11px] leading-4 text-muted">
-                  {t.nav.size(analysis.stats.files, analysis.stats.features)}
-                </span>
-              )}
-            </span>
+            <Name analysis={analysis} folder={here} />
             <ChevronIcon className="size-3.5 rotate-90 text-muted" />
           </>
         )}

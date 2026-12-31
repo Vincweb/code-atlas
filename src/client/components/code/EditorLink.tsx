@@ -8,25 +8,41 @@ import {
   setEditor,
   useEditor,
 } from '../../state/editor'
+import { isExport, sourceLink } from '../../state/snapshot'
 import { cx } from '../../util/cx'
 import { CheckIcon, ChevronIcon, ExternalIcon } from '../icons'
 import { useDismiss } from '../useDismiss'
 
 const PART = 'flex h-7 items-center border-line text-muted hover:bg-hover hover:text-text'
 
+type Props = { root: string; file: string; line: number | null }
+
+/** The way to a file's code: the reader's editor, or GitHub from an exported page. */
+export const EditorLink = (props: Props) =>
+  isExport ? <GitHubLink {...props} /> : <EditorChoice {...props} />
+
+const GitHubLink = ({ file, line }: Props) => {
+  const t = useT()
+  const href = sourceLink(file, line)
+  if (!href) return null
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer noopener"
+      className={cx(PART, 'shrink-0 gap-1.5 rounded-md border px-2')}
+    >
+      <ExternalIcon className="size-3.5" />
+      {t.rules.editor.open('GitHub')}
+    </a>
+  )
+}
+
 /**
  * « Open in VS Code », and beside it which editor that is. The link is one the editor registered
  * with the system: the page starts no program, and the browser asks before it follows it.
  */
-export const EditorLink = ({
-  root,
-  file,
-  line,
-}: {
-  root: string
-  file: string
-  line: number | null
-}) => {
+const EditorChoice = ({ root, file, line }: Props) => {
   const t = useT()
   const editor = useEditor()
   const [open, setOpen] = useState(false)

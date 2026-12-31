@@ -2,6 +2,7 @@ import type { Analysis } from '../../../shared/types'
 import { cx } from '../../util/cx'
 import { useT } from '../../i18n'
 import { useClaudeStatus } from '../../state/queries'
+import { isExport } from '../../state/snapshot'
 import { MCP_INSTALL } from '../../util/claudePrompt'
 import { BAND_TEXT, bandOf } from '../../util/score'
 import { Button, CopyButton, Spinner } from '../ui'
@@ -91,14 +92,16 @@ export const AuditsHeader = ({
           </span>
         </div>
         <p className="max-w-2xl leading-relaxed text-muted">{help.intro}</p>
-        <span className="flex flex-wrap gap-2">
-          <Button primary onClick={onRunAll} disabled={busy || audits.length === 0}>
-            {help.runAll}
-          </Button>
-          {busy && <Button onClick={onCancelAll}>{t.rules.cancelAll(left)}</Button>}
-        </span>
+        {!isExport && (
+          <span className="flex flex-wrap gap-2">
+            <Button primary onClick={onRunAll} disabled={busy || audits.length === 0}>
+              {help.runAll}
+            </Button>
+            {busy && <Button onClick={onCancelAll}>{t.rules.cancelAll(left)}</Button>}
+          </span>
+        )}
       </div>
-      <Connection />
+      {!isExport && <Connection />}
     </section>
   )
 }

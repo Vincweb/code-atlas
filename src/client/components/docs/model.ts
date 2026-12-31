@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { FRONT_MATTER } from '../../../shared/docs'
 import type { Analysis, FeatureDoc, FeatureNode } from '../../../shared/types'
 import type { DraftFacts } from '../../i18n/docs.en'
+import { hashName, replaceHash } from '../../state/router'
 
 export type Entry = { node: FeatureNode; doc: FeatureDoc | null }
 
@@ -64,33 +65,20 @@ export const draftFacts = (
   }
 }
 
-const hashId = () => {
-  try {
-    return decodeURIComponent(window.location.hash.slice(1))
-  } catch {
-    return ''
-  }
-}
-
 /**
  * The feature the URL's hash names, so a link from the graph lands on it and a reload keeps it;
  * a hash typed into the address bar moves it too.
  */
 export const useHashSelection = () => {
-  const [chosen, setChosen] = useState(hashId)
+  const [chosen, setChosen] = useState(hashName)
   useEffect(() => {
-    const follow = () => setChosen(hashId())
+    const follow = () => setChosen(hashName())
     window.addEventListener('hashchange', follow)
     return () => window.removeEventListener('hashchange', follow)
   }, [])
   const select = (id: string) => {
     setChosen(id)
-    const { pathname, search } = window.location
-    window.history.replaceState(
-      window.history.state,
-      '',
-      `${pathname}${search}#${encodeURIComponent(id)}`,
-    )
+    replaceHash(id)
   }
   return [chosen, select] as const
 }

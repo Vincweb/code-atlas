@@ -75,6 +75,27 @@ export const branchHistory = (
       : entry.branch === git.branch,
   )
 
+/** A `history.json` written by an export; it refuses a broken one rather than start over. */
+export const parseHistory = (text: string, file: string): HistoryEntry[] => {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    parsed = null
+  }
+  if (!Array.isArray(parsed) || !parsed.every(isEntry))
+    throw new Error(`${file} is not a code-atlas history — fix or remove it, then export again`)
+  return parsed
+}
+
+/** Several histories as one: the latest entry of each commit and branch, oldest first. */
+export const mergeHistory = (entries: HistoryEntry[]): HistoryEntry[] => {
+  const latest = new Map<string, HistoryEntry>()
+  for (const entry of [...entries].sort((a, b) => a.at.localeCompare(b.at)))
+    latest.set(JSON.stringify([entry.commit ?? entry.at, entry.branch]), entry)
+  return [...latest.values()].sort((a, b) => a.at.localeCompare(b.at)).slice(-MAX_HISTORY)
+}
+
 /**
  * Records an analysis: one entry per commit and branch, the latest state of it, so a day of
  * re-analyses on one commit is one point. Returns the history with the entry in, oldest first.

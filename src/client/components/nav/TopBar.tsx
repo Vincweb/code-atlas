@@ -1,7 +1,8 @@
 import type { Tab } from '../../../shared/routes'
 import type { Analysis } from '../../../shared/types'
 import { useT } from '../../i18n'
-import { formatDuration } from '../../util/format'
+import { isExport } from '../../state/snapshot'
+import { formatDuration, relativeTime } from '../../util/format'
 import { BranchBadge } from '../BranchBadge'
 import { ChevronIcon, MenuIcon, RefreshIcon } from '../icons'
 import { SearchField } from '../palette/SearchField'
@@ -17,6 +18,20 @@ type Props = {
   onSearch: () => void
   /** Opens the menu where it is not in view, under the `lg` width. */
   onMenu: () => void
+}
+
+/** In place of the way to analyse again, how old an exported page is. */
+const ExportedAt = ({ analysis }: { analysis: Analysis }) => {
+  const t = useT()
+  return (
+    <time
+      dateTime={analysis.analyzedAt}
+      title={analysis.analyzedAt}
+      className="basis-full text-muted sm:basis-auto"
+    >
+      {t.project.exported(relativeTime(analysis.analyzedAt, t.locale))}
+    </time>
+  )
 }
 
 /** Where one is, what was analysed, and the way to analyse again. */
@@ -64,21 +79,27 @@ export const TopBar = ({ tab, analysis, busy, onReanalyse, onSearch, onMenu }: P
             className="lg:w-[min(300px,24vw)]"
           />
         )}
-        {analysis && (
-          <span className="hidden text-muted xl:inline">
-            {t.project.analysedIn(formatDuration(analysis.durationMs))}
-          </span>
+        {isExport ? (
+          analysis && <ExportedAt analysis={analysis} />
+        ) : (
+          <>
+            {analysis && (
+              <span className="hidden text-muted xl:inline">
+                {t.project.analysedIn(formatDuration(analysis.durationMs))}
+              </span>
+            )}
+            <Button
+              onClick={onReanalyse}
+              disabled={busy}
+              aria-label={t.project.reanalyse}
+              title={t.project.reanalyse}
+              className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg text-text"
+            >
+              {busy ? <Spinner /> : <RefreshIcon className="size-3.5" />}
+              <span className="hidden sm:inline">{t.project.reanalyse}</span>
+            </Button>
+          </>
         )}
-        <Button
-          onClick={onReanalyse}
-          disabled={busy}
-          aria-label={t.project.reanalyse}
-          title={t.project.reanalyse}
-          className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg text-text"
-        >
-          {busy ? <Spinner /> : <RefreshIcon className="size-3.5" />}
-          <span className="hidden sm:inline">{t.project.reanalyse}</span>
-        </Button>
       </div>
       {analysis && busy && (
         <span className="absolute inset-x-0 -bottom-px">

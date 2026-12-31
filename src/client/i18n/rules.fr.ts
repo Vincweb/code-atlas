@@ -21,6 +21,7 @@ export const rulesFr: typeof rulesEn = {
   caseOf: (index: number, total: number) => `${index} sur ${total}`,
   previous: 'Violation précédente',
   next: 'Violation suivante',
+  notExported: 'Une page exportée ne contient pas le code du projet.',
   noFile: 'Ce constat ne vise aucun fichier.',
   seeGraph: 'Voir dans le graphe',
   editor: {

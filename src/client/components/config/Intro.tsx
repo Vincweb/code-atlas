@@ -5,6 +5,7 @@ import { cx } from '../../util/cx'
 import { useT } from '../../i18n'
 import { useCreateConfig, useInvalidateAnalysis } from '../../state/queries'
 import type { useDraft } from '../../state/queries'
+import { isExport } from '../../state/snapshot'
 import { ClaudeActions } from '../ClaudeActions'
 import { configPrompt } from '../../util/claudePrompt'
 import { Button, Spinner } from '../ui'
@@ -92,50 +93,52 @@ export const Intro = ({
         </div>
       </div>
 
-      <ol className="flex flex-col gap-4 rounded-xl border border-line bg-bg p-4">
-        {isDefault && (
-          <Step index={1} done={false} title={steps.draft.title} text={steps.draft.text}>
-            <Button
-              onClick={onDraft}
-              disabled={draft.isPending}
-              className="flex w-fit items-center gap-2"
-            >
-              {draft.isPending && <Spinner />}
-              {steps.draft.action}
+      {!isExport && (
+        <ol className="flex flex-col gap-4 rounded-xl border border-line bg-bg p-4">
+          {isDefault && (
+            <Step index={1} done={false} title={steps.draft.title} text={steps.draft.text}>
+              <Button
+                onClick={onDraft}
+                disabled={draft.isPending}
+                className="flex w-fit items-center gap-2"
+              >
+                {draft.isPending && <Spinner />}
+                {steps.draft.action}
+              </Button>
+            </Step>
+          )}
+          <Step
+            index={isDefault ? 2 : 1}
+            done={!isDefault}
+            title={steps.create.title}
+            text={isDefault ? steps.create.text : steps.create.done}
+          >
+            {isDefault && (
+              <Button primary onClick={openConfirm} className="w-fit">
+                {steps.create.action}
+              </Button>
+            )}
+          </Step>
+          <Step
+            index={isDefault ? 3 : 2}
+            done={false}
+            title={steps.claude.title}
+            text={steps.claude.text}
+          >
+            <ClaudeActions prompt={prompt} cwd={analysis.root} primary={!isDefault} />
+          </Step>
+          <Step
+            index={isDefault ? 4 : 3}
+            done={false}
+            title={steps.reanalyse.title}
+            text={steps.reanalyse.text}
+          >
+            <Button onClick={() => void reanalyse()} className="w-fit">
+              {steps.reanalyse.action}
             </Button>
           </Step>
-        )}
-        <Step
-          index={isDefault ? 2 : 1}
-          done={!isDefault}
-          title={steps.create.title}
-          text={isDefault ? steps.create.text : steps.create.done}
-        >
-          {isDefault && (
-            <Button primary onClick={openConfirm} className="w-fit">
-              {steps.create.action}
-            </Button>
-          )}
-        </Step>
-        <Step
-          index={isDefault ? 3 : 2}
-          done={false}
-          title={steps.claude.title}
-          text={steps.claude.text}
-        >
-          <ClaudeActions prompt={prompt} cwd={analysis.root} primary={!isDefault} />
-        </Step>
-        <Step
-          index={isDefault ? 4 : 3}
-          done={false}
-          title={steps.reanalyse.title}
-          text={steps.reanalyse.text}
-        >
-          <Button onClick={() => void reanalyse()} className="w-fit">
-            {steps.reanalyse.action}
-          </Button>
-        </Step>
-      </ol>
+        </ol>
+      )}
       {confirming && (
         <CreateDialog
           root={analysis.root}

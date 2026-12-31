@@ -48,7 +48,7 @@ Installed, the command is `code-atlas`. It serves `http://127.0.0.1:4800` and op
 project, otherwise on a welcome screen with your recent projects and a folder browser. Node 20 or
 newer and no runtime dependencies: it uses the `typescript` package the analyzed project already
 has (TypeScript 7 ships no compiler API). Nothing leaves the machine, except what an AI rule sends
-to Claude when you run one.
+to Claude when you run one, and an export you share.
 
 | Option              | Default                  | What it does                                               |
 | ------------------- | ------------------------ | ---------------------------------------------------------- |
@@ -298,6 +298,27 @@ code, its proof of concept and a button to hand the fix to Claude Code. Reports 
 CI job runs Strix — headless, scan mode, failing severity, secrets — whether its skills are
 installed for coding agents, and whether git ignores the reports. A scan counts in no score and
 never in `--check`: two runs on one commit find different things.
+
+## Export
+
+```sh
+npx @vincweb/code-atlas --check              # optional: run the command rules, to have their results
+npx @vincweb/code-atlas export --out atlas   # atlas/index.html and atlas/history.json
+```
+
+`index.html` is the page as one file, with the analysis in it: open it from disk, attach it to a CI
+run, or have Claude publish it as an artifact, to read the audit of a project worked on in a cloud
+session. It is read-only — what runs, writes or opens Claude Code is not there, nor is the Security
+tab. The export runs no rule: it shows the last results of the command and AI rules.
+
+`history.json` carries the curve. A file already in the folder is read, the analysed commit is
+added, and it is written again: put the previous one back before exporting on a machine that keeps
+nothing, and the history goes on. Without `--out`, both land in `.code-atlas/runs/export/`.
+
+Whoever opens the page reads all it holds: the names of files, features and functions, the
+violations with their messages, the config with its prompts, the features' docs, the database
+schema. It holds no source file and no migration's SQL — a path links to the commit on GitHub when
+`origin` is there — and the paths of your machine are taken out.
 
 ## Working with Claude Code
 

@@ -3,11 +3,12 @@ import { useT } from './i18n'
 import { ProjectPage } from './components/ProjectPage'
 import { Welcome } from './components/Welcome'
 import { useRoute } from './state/router'
+import { isExport } from './state/snapshot'
 
 export const App = () => {
   const route = useRoute()
   const t = useT()
-  const showProject = route.view === 'project' && route.root !== ''
+  const showProject = isExport || (route.view === 'project' && route.root !== '')
 
   useEffect(() => {
     if (!showProject) document.title = t.titles.welcome

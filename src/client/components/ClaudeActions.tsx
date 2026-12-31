@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { messageOf } from '../../shared/errors'
 import { openInClaude } from '../state/api'
+import { isExport } from '../state/snapshot'
 import { useT } from '../i18n'
 import { Button, Spinner } from './ui'
 
@@ -43,17 +44,19 @@ export const ClaudeActions = ({
   return (
     <div className="flex flex-col gap-2">
       <span className="flex flex-wrap items-center gap-2">
-        <Button
-          primary={primary}
-          onClick={launchClaude}
-          disabled={launch === 'pending'}
-          className="flex items-center gap-2"
-        >
-          {launch === 'pending' && (
-            <Spinner className={primary ? 'border-white/40 border-t-white' : undefined} />
-          )}
-          {launch === 'done' ? t.claude.opened : t.claude.open}
-        </Button>
+        {!isExport && (
+          <Button
+            primary={primary}
+            onClick={launchClaude}
+            disabled={launch === 'pending'}
+            className="flex items-center gap-2"
+          >
+            {launch === 'pending' && (
+              <Spinner className={primary ? 'border-white/40 border-t-white' : undefined} />
+            )}
+            {launch === 'done' ? t.claude.opened : t.claude.open}
+          </Button>
+        )}
         <Button onClick={copy}>{copied ? t.claude.copied : t.claude.copy}</Button>
         {!compact && (
           <Button onClick={() => setOpen((on) => !on)} aria-expanded={open}>
@@ -62,7 +65,11 @@ export const ClaudeActions = ({
         )}
       </span>
       {error && <span className="text-[12px] text-bad">{t.claude.failed(error)}</span>}
-      {!compact && <span className="text-[11px] text-muted">{t.claude.hint}</span>}
+      {!compact && (
+        <span className="text-[11px] text-muted">
+          {isExport ? t.claude.exportHint : t.claude.hint}
+        </span>
+      )}
       {open && (
         <pre className="rounded-lg border border-line bg-code-bg p-3 font-mono text-[12px] leading-5 whitespace-pre-wrap">
           {prompt}

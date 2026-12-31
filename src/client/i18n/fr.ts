@@ -78,6 +78,7 @@ export const fr: Strings = {
       `Pas la branche par défaut (${defaultBranch}) : les scores et l’historique sont ceux de ${branch}`,
     analysedIn: (duration: string) => `analysé en ${duration}`,
     reanalyse: 'Ré-analyser',
+    exported: (when: string) => `export en lecture seule · ${when}`,
   },
 
   tabs: {
@@ -193,6 +194,7 @@ export const fr: Strings = {
     copied: 'Prompt copié',
     show: 'Voir le prompt',
     hide: 'Masquer le prompt',
+    exportHint: 'À coller dans une session Claude Code ouverte sur le projet.',
     hint: 'Le bouton ouvre une session dans l’onglet Code de l’app Claude, avec ce prompt prêt à envoyer ; l’app demande de confirmer le dossier. Sinon, copiez-le dans n’importe quelle conversation Claude.',
   },
 

@@ -3,6 +3,7 @@ import type { Analysis } from '../../../shared/types'
 import { useT } from '../../i18n'
 import { scopedPath } from '../../state/router'
 import { useRunner } from '../../state/runs'
+import { isExport } from '../../state/snapshot'
 import { relativeTime } from '../../util/format'
 import { Link } from '../Link'
 import { Button, Spinner } from '../ui'
@@ -44,7 +45,7 @@ export const StaleResults = ({ analysis, root }: { analysis: Analysis; root: str
         {gone.findings > 0 && <> {words.gone(gone.findings, gone.files)}</>}
       </p>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px]">
-        {commands.length > 0 && (
+        {!isExport && commands.length > 0 && (
           <Button
             className="flex items-center gap-2"
             disabled={running}

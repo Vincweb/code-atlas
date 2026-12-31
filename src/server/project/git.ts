@@ -73,3 +73,13 @@ export const offDefaultBranch = (state: Pick<GitState, 'branch' | 'defaultBranch
 
 export const offDefaultBranchWarning = (state: GitState) =>
   `analysing branch ${state.branch}, not the default branch ${state.defaultBranch}: the scores and the history are this branch's`
+
+const GITHUB_REMOTE = /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\/?$/
+
+/** Where a commit's files are on GitHub, for a project that has its remote there. */
+export const sourceUrlOf = (root: string, commit: string | null) => {
+  const repository = GITHUB_REMOTE.exec(ask(root, ['remote', 'get-url', 'origin']) ?? '')?.[1]
+  if (!repository || !commit) return null
+  const prefix = ask(root, ['rev-parse', '--show-prefix']) ?? ''
+  return `https://github.com/${repository}/blob/${commit}/${encodeURI(prefix)}`
+}

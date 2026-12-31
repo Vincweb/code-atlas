@@ -12,6 +12,9 @@ export default defineConfig({
     outDir: '../../dist/client',
     emptyOutDir: true,
     sourcemap: false,
+    // One script, which `code-atlas export` can inline into a page that stands alone.
+    chunkSizeWarningLimit: 1000,
+    rolldownOptions: { output: { codeSplitting: false } },
   },
   server: {
     port: 4801,

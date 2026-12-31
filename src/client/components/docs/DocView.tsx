@@ -1,4 +1,3 @@
-import { Suspense, lazy } from 'react'
 import { docCandidates } from '../../../shared/docs'
 import { projectPath } from '../../../shared/routes'
 import type { Analysis } from '../../../shared/types'
@@ -8,13 +7,9 @@ import { navigate } from '../../state/router'
 import { ClaudeActions } from '../ClaudeActions'
 import { Button, Chip, Code, ErrorBox, Spinner } from '../ui'
 import { FileLink } from '../viewer'
+import { DocMarkdown } from './Markdown'
 import { describesItself, draftFacts } from './model'
 import type { Entry } from './model'
-
-// The Markdown renderer is the largest part of the tab: it loads with the first doc opened.
-const DocMarkdown = lazy(() =>
-  import('./Markdown').then((module) => ({ default: module.DocMarkdown })),
-)
 
 const Loading = () => {
   const t = useT()
@@ -48,9 +43,7 @@ const DocBody = ({
       {description && describesItself(text) && (
         <p className="max-w-3xl text-[15px] leading-relaxed">{description}</p>
       )}
-      <Suspense fallback={<Loading />}>
-        <DocMarkdown path={query.data.path} text={text} />
-      </Suspense>
+      <DocMarkdown path={query.data.path} text={text} />
     </>
   )
 }

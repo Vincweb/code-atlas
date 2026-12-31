@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { Graph as MigrationGraph, MigrationRow } from 'drizzle-graph'
 import { useT } from '../../i18n'
 import { useMigrationSql } from '../../state/queries'
+import { isExport } from '../../state/snapshot'
 import { ErrorBox, Spinner } from '../ui'
 
 const Field = ({ label, children }: { label: string; children: ReactNode }) => (
@@ -17,6 +18,29 @@ const Out = ({ href, children }: { href: string; children: ReactNode }) => (
   </a>
 )
 
+const Sql = ({ root, folder }: { root: string; folder: string }) => {
+  const t = useT()
+  const sql = useMigrationSql(root, folder)
+  return (
+    <>
+      {sql.isPending && (
+        <p className="flex items-center gap-2 text-muted">
+          <Spinner /> {t.common.loading}
+        </p>
+      )}
+      {sql.error && <ErrorBox message={sql.error.message} onRetry={() => void sql.refetch()} />}
+      {sql.data &&
+        (sql.data.sql ? (
+          <pre className="max-h-[32rem] overflow-auto rounded-lg border border-line bg-code-bg p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap">
+            {sql.data.sql}
+          </pre>
+        ) : (
+          <p className="text-muted">{t.database.migrations.emptySql}</p>
+        ))}
+    </>
+  )
+}
+
 /** One migration: what the graph knows about it, then its SQL, read on demand. */
 export const MigrationDetails = ({
   row,
@@ -29,7 +53,6 @@ export const MigrationDetails = ({
 }) => {
   const t = useT()
   const words = t.database.migrations
-  const sql = useMigrationSql(root, row.folder)
   return (
     <div className="flex flex-col gap-3">
       <dl className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-[12px]">
@@ -61,20 +84,7 @@ export const MigrationDetails = ({
           </Field>
         )}
       </dl>
-      {sql.isPending && (
-        <p className="flex items-center gap-2 text-muted">
-          <Spinner /> {t.common.loading}
-        </p>
-      )}
-      {sql.error && <ErrorBox message={sql.error.message} onRetry={() => void sql.refetch()} />}
-      {sql.data &&
-        (sql.data.sql ? (
-          <pre className="max-h-[32rem] overflow-auto rounded-lg border border-line bg-code-bg p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap">
-            {sql.data.sql}
-          </pre>
-        ) : (
-          <p className="text-muted">{words.emptySql}</p>
-        ))}
+      {!isExport && <Sql root={root} folder={row.folder} />}
     </div>
   )
 }

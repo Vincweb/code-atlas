@@ -3,6 +3,7 @@ import type { RuleResult, Violation } from '../../../shared/types'
 import { useT } from '../../i18n'
 import { NO_GRAPH_VIEW } from '../../../shared/routes'
 import { graphPath } from '../../state/router'
+import { isExport } from '../../state/snapshot'
 import { cx } from '../../util/cx'
 import { CodePane } from '../code/CodePane'
 import { EditorLink } from '../code/EditorLink'
@@ -107,16 +108,15 @@ const Twin = ({ place, lines }: { place: Place; lines: number }) => {
   )
 }
 
-/** A case without a file to read: what was found is all there is to show. */
-const Finding = ({ violation }: { violation: Violation }) => {
+/** A case without its code, which no file holds or an exported page leaves out: what was found. */
+const Finding = ({ violation, text }: { violation: Violation; text: string }) => {
   const t = useT()
+  const hint = violation.file ? t.rules.notExported : t.rules.noFile
   return (
     <div className="flex flex-col gap-2 p-4">
-      <p className="text-[12px] text-muted">
-        {violation.missing ? t.rules.goneHint : t.rules.noFile}
-      </p>
+      <p className="text-[12px] text-muted">{violation.missing ? t.rules.goneHint : hint}</p>
       <p className="rounded-lg border border-line bg-panel px-3 py-2 leading-relaxed break-words whitespace-pre-wrap">
-        {violation.message}
+        {violation.missing ? violation.message : text}
       </p>
     </div>
   )
@@ -295,6 +295,22 @@ const Sides = ({
   )
 }
 
+/** The way to the graph, on the feature a case is in. */
+const GraphLink = ({ root, nodeOf, file }: Omit<Props, 'rule'> & { file: string | null }) => {
+  const t = useT()
+  const node = file ? nodeOf(file) : null
+  return (
+    <Link
+      to={graphPath(root, { ...NO_GRAPH_VIEW, node })}
+      aria-label={t.rules.seeGraph}
+      title={t.rules.seeGraph}
+      className={STEP}
+    >
+      {TAB_ICONS.graph}
+    </Link>
+  )
+}
+
 type PaneProps = Props & {
   current: Violation
   /** For a duplicated block, what else links its two files. */
@@ -329,21 +345,11 @@ const CasePane = ({ rule, root, nodeOf, current, shared, children }: PaneProps) 
         )}
         {children}
         {GRAPH_KINDS.includes(rule.kind) && (
-          <Link
-            to={graphPath(root, {
-              ...NO_GRAPH_VIEW,
-              node: current.file ? nodeOf(current.file) : null,
-            })}
-            aria-label={t.rules.seeGraph}
-            title={t.rules.seeGraph}
-            className={STEP}
-          >
-            {TAB_ICONS.graph}
-          </Link>
+          <GraphLink root={root} nodeOf={nodeOf} file={current.file} />
         )}
         {readable && <EditorLink root={root} file={place.file} line={place.line} />}
       </div>
-      {readable ? (
+      {readable && !isExport ? (
         <CodePane
           root={root}
           path={place.file}
@@ -354,7 +360,7 @@ const CasePane = ({ rule, root, nodeOf, current, shared, children }: PaneProps) 
           className="max-h-[30rem]"
         />
       ) : (
-        <Finding violation={current} />
+        <Finding violation={current} text={note} />
       )}
       {shared && shared.blocks > 1 && (
         <p className="border-t border-line bg-panel px-3 py-2 text-[12px] text-muted">

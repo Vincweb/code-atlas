@@ -5,6 +5,7 @@ import { useT } from '../i18n'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAnalysis, useInvalidateAnalysis } from '../state/queries'
 import { rememberProject } from '../state/recent'
+import { isExport } from '../state/snapshot'
 import { setSidebarCollapsed, useSidebarCollapsed } from '../state/sidebar'
 import { scopeAnalysis } from '../../shared/scope'
 import { AuditsTab } from './audits/AuditsTab'
@@ -80,7 +81,7 @@ export const ProjectPage = ({ root, tab, pkg }: Props) => {
 
   useEffect(() => {
     // The whole project, whatever package is in view: the start page lists projects.
-    if (analysis) rememberProject(snapshotOf(analysis))
+    if (analysis && !isExport) rememberProject(snapshotOf(analysis))
   }, [analysis])
 
   return (
